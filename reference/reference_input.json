@@ -2,7 +2,7 @@
   "input_version": "ref-hot-cold-lap-v1",
   "title": "冷热交替测试圈（参考输入）",
   "description": "冷胎起步连续两个发夹弯，随后进入高速冷却区，再以同一连续弯做冷热复核；两圈之间短暂停站并使用车队唯一一套冷胎，出站后以初弯滑移核验双节点热模型。",
-  "model_version": "2.1.0",
+  "model_version": "2.2.0",
   "ambient_c": 25.0,
   "initial": {
     "t_t": 30.0,

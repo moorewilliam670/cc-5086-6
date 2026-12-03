@@ -10,7 +10,7 @@
 
 from __future__ import annotations
 
-MODEL_VERSION = "2.1.0"
+MODEL_VERSION = "2.2.0"
 
 # ---------------------------------------------------------------- 环境与温窗
 AMBIENT_TEMP_C = 25.0          # 环境/冷却基准温度 [°C]
@@ -76,6 +76,18 @@ COOL_CORE_RESIDUAL_C = 6.0     # 胎面归基准时胎芯至少仍高出环境 [
 SLIP_CAL_REF = 0.16            # 参考 μ 下初弯名义滑移率 [-]
 SLIP_OBS_TOL = 0.01            # 双节点滑移预测对实测的容差 [-]
 SLIP_SURFACE_MARGIN = 0.014    # 单表面模型对实测滑移的最小误差（应被双节点超越）[-]
+
+# -------------------------------- 后台车队分档热模型（背景车预算核算）
+FLEET_COARSE_DT_S = 1.0        # 粗档显式 Euler 步长（细档仍用 FINE_DT_S=0.05 s）[s]
+FLEET_ENVELOPE_FLOOR_C = 0.35  # 无锚点轮可借标时，每段保守误差包络增量 [°C]
+FLEET_ANCHOR_COUNT = 2         # 每段保留高精度复算的锚点数（最热轮 + 最冷轮）
+WEAR_TREAD_THRESHOLD_C = 125.0  # 胎面越过该温度开始留下永久磨耗 [°C]
+WEAR_RATE_PER_K_S = 2.5e-5     # 每开氏秒超阈值磨耗率（磨耗量为无量纲累计量）[-]
+WEAR_GRIP_PENALTY = 0.35       # 单位磨耗量对应的 μ 乘性惩罚系数 [-]
+FLEET_HIGH_SLIP = 0.12         # 冷胎温窗跨越强制精算的高滑移段判定阈值 [-]
+FLEET_WINDOW_COLD_C = TREAD_WINDOW_LO  # 冷胎跨越的温窗下界 [°C]
+FLEET_FINE_BUDGET_STEPS = 6000  # 单车队单次分档运行的细算步数总预算 [步]
+FLEET_TIGHT_BUDGET_STEPS = 240  # 压到无法确认阈值跨越的低预算（未决磨耗演示）[步]
 
 # 局内目标计分
 MISSION_SCORE_WINDOW_WEIGHT = 0.55
@@ -184,6 +196,32 @@ PARAM_LEDGER: list[dict] = [
      "meaning": "双节点滑移预测对实测容差", "source": "遥测与模型标定余量"},
     {"key": "SLIP_SURFACE_MARGIN", "value": SLIP_SURFACE_MARGIN, "unit": "-", "group": "滑移校验",
      "meaning": "单表面滑移预测对实测的最小误差", "source": "证明胎芯节点不可省略的判别余量"},
+    {"key": "FLEET_COARSE_DT_S", "value": FLEET_COARSE_DT_S, "unit": "s", "group": "后台分档",
+     "meaning": "背景车粗档热模型步长", "source": "粗档 1.0 s Euler 全圈实测偏差≤0.55°C，约为细档步数 1/20"},
+    {"key": "FLEET_ENVELOPE_FLOOR_C", "value": FLEET_ENVELOPE_FLOOR_C, "unit": "°C", "group": "后台分档",
+     "meaning": "无锚点借标时每段保守误差包络增量",
+     "source": "覆盖 1 s Euler 在发夹/直道单段实测最大偏差（约 0.28°C）并留余量"},
+    {"key": "FLEET_ANCHOR_COUNT", "value": FLEET_ANCHOR_COUNT, "unit": "轮/段", "group": "后台分档",
+     "meaning": "每段保留高精度复算的锚点数（最热+最冷）",
+     "source": "任务规定：对最热轮和最冷轮保留高精度复算以界定节省的开销"},
+    {"key": "WEAR_TREAD_THRESHOLD_C", "value": WEAR_TREAD_THRESHOLD_C, "unit": "°C", "group": "永久磨耗",
+     "meaning": "胎面越过该温度开始累计永久磨耗",
+     "source": "与胎面抓地锚点 125°C 退化起点对齐，取温窗上界外第一条退化折点"},
+    {"key": "WEAR_RATE_PER_K_S", "value": WEAR_RATE_PER_K_S, "unit": "-", "group": "永久磨耗",
+     "meaning": "每开氏秒超阈值的磨耗累计率",
+     "source": "标定使单次阈值跨越（约 8–10 K·s）产生可观测但不致命的磨耗量"},
+    {"key": "WEAR_GRIP_PENALTY", "value": WEAR_GRIP_PENALTY, "unit": "-", "group": "永久磨耗",
+     "meaning": "单位磨耗量的 μ 乘性惩罚",
+     "source": "分档层独立叠加，不改动玩家主模型温窗锚点"},
+    {"key": "FLEET_HIGH_SLIP", "value": FLEET_HIGH_SLIP, "unit": "-", "group": "后台分档",
+     "meaning": "冷胎温窗跨越强制精算的高滑移段判定",
+     "source": "高于常规连续弯滑移 0.05–0.10，取发夹级滑移 0.12"},
+    {"key": "FLEET_FINE_BUDGET_STEPS", "value": FLEET_FINE_BUDGET_STEPS, "unit": "步", "group": "后台分档",
+     "meaning": "车队单次分档运行的细算步数总预算",
+     "source": "覆盖锚点精算与阈值/温窗跨越升级，按背景车队规模设定"},
+    {"key": "FLEET_TIGHT_BUDGET_STEPS", "value": FLEET_TIGHT_BUDGET_STEPS, "unit": "步", "group": "后台分档",
+     "meaning": "压低到无法确认阈值跨越的演示预算",
+     "source": "只够锚点精算、不够磨耗升级，用于保留未决磨耗的演示"},
 ]
 
 LEDGER_BY_KEY: dict[str, dict] = {item["key"]: item for item in PARAM_LEDGER}

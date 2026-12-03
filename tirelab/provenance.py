@@ -35,6 +35,8 @@ TRACKED_FILES = [
     "tirelab/advisor.py",
     "tirelab/mission.py",
     "tirelab/reference.py",
+    "tirelab/fleet.py",
+    "tirelab/fleet_lab.py",
     "tirelab/checks.py",
     "tirelab/provenance.py",
     "tirelab/session.py",

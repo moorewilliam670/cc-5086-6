@@ -1,18 +1,18 @@
 {
   "snapshot_kind": "original-values-at-edit",
-  "created_at_utc": "2026-12-03T07:40:53+00:00",
-  "model_version": "2.1.0",
+  "created_at_utc": "2026-12-03T17:56:55+00:00",
+  "model_version": "2.2.0",
   "git": {
-    "commit": "c2e5a20439ec1d25b0a6e8f528e57458920d20a5",
-    "commit_short": "c2e5a20439ec",
-    "commit_subject": "Initial commit",
+    "commit": "29ca3a31c53ae8a9c76db65b24881492a9eed714",
+    "commit_short": "29ca3a31c53a",
+    "commit_subject": "8ec1365f-7336-40c1-8bed-ad945646ae39",
     "working_tree_dirty": true,
-    "uncommitted_entries": 6
+    "uncommitted_entries": 10
   },
   "parameter_ledger": [
     {
       "key": "MODEL_VERSION",
-      "value": "2.1.0",
+      "value": "2.2.0",
       "unit": "-",
       "group": "版本",
       "meaning": "热模型与参考输入版本",
@@ -337,31 +337,105 @@
       "group": "滑移校验",
       "meaning": "单表面滑移预测对实测的最小误差",
       "source": "证明胎芯节点不可省略的判别余量"
+    },
+    {
+      "key": "FLEET_COARSE_DT_S",
+      "value": 1.0,
+      "unit": "s",
+      "group": "后台分档",
+      "meaning": "背景车粗档热模型步长",
+      "source": "粗档 1.0 s Euler 全圈实测偏差≤0.55°C，约为细档步数 1/20"
+    },
+    {
+      "key": "FLEET_ENVELOPE_FLOOR_C",
+      "value": 0.35,
+      "unit": "°C",
+      "group": "后台分档",
+      "meaning": "无锚点借标时每段保守误差包络增量",
+      "source": "覆盖 1 s Euler 在发夹/直道单段实测最大偏差（约 0.28°C）并留余量"
+    },
+    {
+      "key": "FLEET_ANCHOR_COUNT",
+      "value": 2,
+      "unit": "轮/段",
+      "group": "后台分档",
+      "meaning": "每段保留高精度复算的锚点数（最热+最冷）",
+      "source": "任务规定：对最热轮和最冷轮保留高精度复算以界定节省的开销"
+    },
+    {
+      "key": "WEAR_TREAD_THRESHOLD_C",
+      "value": 125.0,
+      "unit": "°C",
+      "group": "永久磨耗",
+      "meaning": "胎面越过该温度开始累计永久磨耗",
+      "source": "与胎面抓地锚点 125°C 退化起点对齐，取温窗上界外第一条退化折点"
+    },
+    {
+      "key": "WEAR_RATE_PER_K_S",
+      "value": 2.5e-05,
+      "unit": "-",
+      "group": "永久磨耗",
+      "meaning": "每开氏秒超阈值的磨耗累计率",
+      "source": "标定使单次阈值跨越（约 8–10 K·s）产生可观测但不致命的磨耗量"
+    },
+    {
+      "key": "WEAR_GRIP_PENALTY",
+      "value": 0.35,
+      "unit": "-",
+      "group": "永久磨耗",
+      "meaning": "单位磨耗量的 μ 乘性惩罚",
+      "source": "分档层独立叠加，不改动玩家主模型温窗锚点"
+    },
+    {
+      "key": "FLEET_HIGH_SLIP",
+      "value": 0.12,
+      "unit": "-",
+      "group": "后台分档",
+      "meaning": "冷胎温窗跨越强制精算的高滑移段判定",
+      "source": "高于常规连续弯滑移 0.05–0.10，取发夹级滑移 0.12"
+    },
+    {
+      "key": "FLEET_FINE_BUDGET_STEPS",
+      "value": 6000,
+      "unit": "步",
+      "group": "后台分档",
+      "meaning": "车队单次分档运行的细算步数总预算",
+      "source": "覆盖锚点精算与阈值/温窗跨越升级，按背景车队规模设定"
+    },
+    {
+      "key": "FLEET_TIGHT_BUDGET_STEPS",
+      "value": 240,
+      "unit": "步",
+      "group": "后台分档",
+      "meaning": "压低到无法确认阈值跨越的演示预算",
+      "source": "只够锚点精算、不够磨耗升级，用于保留未决磨耗的演示"
     }
   ],
   "file_sha256": {
-    "main.py": "234d08c97e3506c7c7ccda7257997f9ec9a6223cea7e543a6ea81dabd64aafce",
+    "main.py": "036b26473631becabe491a6a13ccacaacc75bce90986c75c6a75c33d9cdb058a",
     "tirelab/__init__.py": "71e47280b8bd5b72bde4486e6f72fda78a5f41e794192867ba548b0be68db92e",
-    "tirelab/params.py": "247b8aff77458eb7e6795f6b4a7970bb9a5ac245e7927d6c03214e8f2d489bb3",
+    "tirelab/params.py": "117e1ef978f09091684f16d606d5de6918429ec522b39ea65f2a52bdee44ca61",
     "tirelab/thermal.py": "09fe4d2a0d284b2f94ec6ef1d924bea5ca33510c717441f4cd7da8c1be63fc0e",
     "tirelab/tires.py": "e0dd53673a486506859a86f7a2bf1ccbc8b3c80464898df41047eb4e4507f4c9",
-    "tirelab/track.py": "76b74b5ed116b4080a5dc1ec201fa58081431bb0803ee15901e4bf48c4ea9328",
+    "tirelab/track.py": "dcf225051a5c829d556f5764a6df0de6316ad36a2140d70b8870e7dfab7dd0d7",
     "tirelab/scenarios.py": "cccf1bff5de7ce3ea8a45fb41a0be9f8b8aad6411c5ca702c8608afb98300309",
     "tirelab/runner.py": "5eec829118d8305240b36dcf22d110ce0949c24414be1435865d671eb08336fd",
     "tirelab/advisor.py": "2c8e486384c63e34abb0af2de81af64047a6435a98285c0ae5c60879822a56dd",
     "tirelab/mission.py": "f6d2d825c1547179d231e3ba914f226b18745d32fe5f5d03715d2070505744f8",
     "tirelab/reference.py": "7b3b76947783790edb19db7492169f7abf02bd6de8480011b83b0696eca4a078",
-    "tirelab/checks.py": "0e78c00315001e2f9ccf70aa1f9af2e167575315efa7e1bf9be617be56740597",
-    "tirelab/provenance.py": "9de43227a1bc98d7eae61683105622e3aecbd6abad8decc018c05af2483472e2",
+    "tirelab/fleet.py": "84a8b79ad45a6789d99e71a87e638257c194b4483790d796f35f81aa69a16b72",
+    "tirelab/fleet_lab.py": "2349716a1019c52cca343b0e08f76efb4dc6f9e1a4cd545fe1651d530706d68b",
+    "tirelab/checks.py": "4d65e2dd2cf944177548d1608e3a91d1e4c5e831f8bca522b1db5e6e86404c24",
+    "tirelab/provenance.py": "3e10b2324f26ff4f981701dc522c2a082d23f0b03e2f31d85efdb1ef213778c2",
     "tirelab/session.py": "c695c55f5820f46390603ec80ccb26d3509e69f8f265e610d09e4ab8097a7834",
     "tirelab/server.py": "68f09e6d19692ac920f96d1ab4b3e9d4c7c5988ee77111f5fc0dc79e4327b03c",
     "web/index.html": "180cf6457cee758cde4d6fe3c759f233a30b52ec10c9d39de7c3238b49dfc6bb",
     "web/app.js": "d83141519e3774b8e9cde13ff50cbb374548bcb144904065c8b696ac0135ec41",
     "web/styles.css": "2b0452b01fe0bd6372f5a4b32ddb44a6ad307e9acede05a3028ef5898f6d302b",
-    "reference/reference_input.json": "f224b4f111e22901c15df19c21c1f088fbdc2fa35cf3096751db1e40299b6031",
+    "reference/reference_input.json": "79054bbc6def79dc0ef06e67ea6a47dc1d1304a9b2a21b9f9811aebbc5a04dec",
     "reference/expected_temps.json": "ea1b005afd161fc02bba1f608e4c7bb7579b43fc0eea26f2a7d1a436f44419b7"
   },
-  "reference_input_sha256": "f224b4f111e22901c15df19c21c1f088fbdc2fa35cf3096751db1e40299b6031",
+  "reference_input_sha256": "79054bbc6def79dc0ef06e67ea6a47dc1d1304a9b2a21b9f9811aebbc5a04dec",
   "expected_temps_sha256": "ea1b005afd161fc02bba1f608e4c7bb7579b43fc0eea26f2a7d1a436f44419b7",
   "expected_readings": [
     {

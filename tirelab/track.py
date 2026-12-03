@@ -212,3 +212,53 @@ def pit_two_lap_segments() -> list[dict]:
             note="用初弯滑移判断热模型，而不是表面温度单值"),
         seg("FIN", "收尾冷却直道", "cooling", 10, 26, slip=0.02),
     ]
+
+
+# --------------------------------------------- 后台车队分档热模型专用赛段
+def background_pair_segments() -> list[dict]:
+    """两辆背景车近似同温，只改前一弯受热时长的高滑移发夹（4 s vs 8 s）。
+
+    两车段前胎面同为 110°C（温度近似相等）；长受热车在段内跨过 125°C 永久
+    磨耗阈值，短受热车停留阈值下方。分档模型须对跨越车结算前强制精算。
+    """
+    return [
+        seg("BP_A", "背景车 A · 前一弯短受热（4 s）", "hairpin", 4, 9,
+            slip=0.22, lat_g=1.7, direction=1,
+            note="同初温 110°C；4 s 受热后粗档峰值仍低于磨耗阈值，可继续粗算"),
+        seg("BP_B", "背景车 B · 前一弯长受热（8 s）", "hairpin", 8, 9,
+            slip=0.22, lat_g=1.7, direction=1,
+            note="同初温 110°C；8 s 受热跨过 125°C 磨耗阈值，误差界跨越须精算"),
+    ]
+
+
+def background_pending_segments() -> list[dict]:
+    """对称高滑移段：四轮受热接近，多个非锚点轮粗档区间跨越磨耗阈值。
+
+    用于把细算预算压低到只够锚点时，演示未决磨耗的保留。
+    """
+    return [
+        seg("BP_PEND", "对称高滑移段 · 多轮贴近磨耗阈值", "hairpin", 8, 10,
+            slip=0.20, lat_g=0.3, direction=1,
+            note="小侧向载荷使四轮受热接近；113.5°C 起步后次热轮区间跨越 125°C"),
+    ]
+
+
+def cold_window_cross_segments() -> list[dict]:
+    """冷胎突然驶过高滑移段：胎面从温窗下界下方跨入 80°C 温窗。"""
+    return [
+        seg("CW_PREP", "冷胎滚动预备段", "straight", 8, 16, slip=0.03),
+        seg("CW_HIGHSLIP", "冷胎高滑移发夹 · 温窗跨越强制精算", "hairpin", 6, 10,
+            slip=0.18, lat_g=1.5, direction=1,
+            note="滑移率≥0.12 且粗档区间跨越 80°C 温窗下界，按首次超限轮强制精算"),
+    ]
+
+
+def fleet_load_lap_segments(cycles: int) -> list[dict]:
+    """放大负载用的重复测试圈：每循环为一个冷热交替发夹+冷却组合。"""
+    out: list[dict] = []
+    for k in range(cycles):
+        out.append(seg(f"FL_H{k}", f"负载圈{k} · 高滑移发夹", "hairpin", 6, 9,
+                       slip=0.20, lat_g=1.6, direction=1))
+        out.append(seg(f"FL_C{k}", f"负载圈{k} · 高速冷却直道", "cooling", 12, 32,
+                       slip=0.01))
+    return out

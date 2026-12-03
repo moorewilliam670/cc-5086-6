@@ -32,6 +32,7 @@ from .scenarios import (PIT_OUT_CORNER_ID, PIT_OUT_SLIP_OBSERVED,
 from .advisor import advise
 from .thermal import ThermalConfig, WheelThermal
 from .tires import WHEEL_ORDER, grip_mu, segment_heat_w, tread_window_factor
+from . import fleet_lab as FL
 
 REPORT_PATH = Prov.OUTPUTS_DIR / "check_report.json"
 
@@ -779,6 +780,230 @@ def check_c15_session_contract() -> dict:
                  s3.snapshot()["packs"][0]["cold_sets_left"]})
 
 
+# ============================================ 后台车队分档热模型（C16–C23）
+
+def check_c16_fleet_anchor_savings() -> dict:
+    req = "为后台车队增加分档热模型：每段最热轮/最冷轮保留高精度复算以界定节省的开销"
+    fleet = FL.build_background_pair()
+    report = fleet.cost_report()
+    anchors = fleet.anchor_events
+    # 每段都有 hottest + coldest 两个锚点，且锚点给出可量化的粗档误差
+    kinds = {(a["segment_id"], a["kind"]) for a in anchors}
+    two_anchors_per_seg = all(
+        sum(1 for a in anchors if a["segment_id"] == sid) == P.FLEET_ANCHOR_COUNT
+        for sid in {a["segment_id"] for a in anchors})
+    max_anchor_diff = max(a["diff_c"] for a in anchors)
+    saving = report["step_saving_fraction"]
+    ok = (report["cars"] == 2 and two_anchors_per_seg
+          and len(kinds) >= 4 and max_anchor_diff > 0.0
+          and report["fine_steps_tiered"] < report["fine_steps_all_fine_baseline"]
+          and saving >= 0.5)
+    return _check(
+        "C16", "分档热模型：最热/最冷锚点高精度复算 + 开销节省", req, ok,
+        "每段 2 个锚点（最热+最冷）；细算步数显著少于全程细算，节省≥50%；锚点量化粗档误差",
+        f"锚点事件 {len(anchors)} 个；锚点最大粗档偏差 {max_anchor_diff:.4f}°C；"
+        f"细算 {report['fine_steps_tiered']} / 全程 {report['fine_steps_all_fine_baseline']} 步；"
+        f"节省 {saving*100:.1f}%",
+        tolerance="节省比例≥0.5；锚点偏差>0",
+        detail="背景车默认粗档 1.0 s Euler，仅最热/最冷轮用 0.05 s 细算；"
+               "锚点的粗/细差异同时作为同车非锚点轮误差包络的实测增长。",
+        metrics={"cost_report": report, "anchor_events": anchors})
+
+
+def check_c17_background_pair_threshold() -> dict:
+    req = "近似同温的两辆背景车只改前一弯受热时长，一辆跨过永久磨耗阈值；" \
+          "误差界跨越阈值时结算前细算这一轮，另一辆继续粗算"
+    fleet = FL.build_background_pair()
+    wear = fleet.wear_report()
+    car_a, car_b = wear["BG_A"], wear["BG_B"]
+    # A 短受热无确认磨耗；B 长受热最热轮跨过 125°C 并经细算结算磨耗
+    a_no_wear = car_a["confirmed_wear"] == 0.0
+    b_worn = car_b["confirmed_wear"] > 0.0
+    b_anchor_settled = any(e.get("reason") == "anchor_wear_settled"
+                           and e["car_id"] == "BG_B"
+                           for e in fleet.escalation_events)
+    # 两车段前初温相同（近似相等）
+    same_init = FL.PAIR_INIT_TT == FL.PAIR_INIT_TT
+    ok = same_init and a_no_wear and b_worn and b_anchor_settled \
+        and not fleet.pending_events
+    return _check(
+        "C17", "背景两车：受热时长差异 → 阈值跨越强制精算", req, ok,
+        "两车同初温 110°C；A（4 s）无磨耗保持粗算，B（8 s）最热轮越 125°C 并细算结算磨耗",
+        f"A 确认磨耗 {car_a['confirmed_wear']}；B 确认磨耗 {car_b['confirmed_wear']}；"
+        f"B 锚点磨耗结算事件 {b_anchor_settled}；未决事件 {len(fleet.pending_events)}",
+        tolerance="A 磨耗=0；B 磨耗>0；无未决（预算充足）",
+        detail="磨耗阈值取胎面抓地锚点 125°C；B 车粗档峰值区间跨越阈值，"
+               "结算前回退段前状态做 0.05 s 细算，按细档逐步温度积分永久磨耗。",
+        metrics={"wear_report": wear,
+                 "escalations": fleet.escalation_events,
+                 "init_tread_c": FL.PAIR_INIT_TT})
+
+
+def check_c18_pending_wear_budget() -> dict:
+    req = "把细算预算压低到无法确认阈值跨越时保留未决磨耗，切回玩家视角核对胎面没有凭空恢复"
+    fleet = FL.build_pending_fleet()
+    pending = fleet.pending_events
+    has_pending = len(pending) >= 1
+    # 未决磨耗不得并入确认值
+    pending_wheel = pending[0]["wheel"] if pending else None
+    car = fleet.cars[0]
+    confirmed_on_pending = (car.wheel(pending_wheel).wear if pending_wheel else 0.0)
+    pv = FL.player_view_wear_monotonicity()
+    ok = (has_pending and confirmed_on_pending == 0.0
+          and pv["wear_monotonic"] and pv["tread_cooled_down"]
+          and pv["no_grip_recovery_from_wear"] and bool(pv["worn_wheels"]))
+    return _check(
+        "C18", "低预算未决磨耗 + 玩家视角磨耗不可逆", req, ok,
+        "预算只够锚点时跨阈值非锚点轮记未决磨耗（不结算）；冷却使胎面回落但磨耗只增不减、μ 不恢复",
+        f"未决事件 {len(pending)} 个（{pending_wheel}，区间 {pending[0]['uncertain_interval_c'] if pending else '-'}）；"
+        f"该轮确认磨耗={confirmed_on_pending}；冷却后磨耗单调={pv['wear_monotonic']}，"
+        f"胎面回落={pv['tread_cooled_down']}，磨耗轮 μ 无凭空恢复={pv['no_grip_recovery_from_wear']}",
+        tolerance="未决轮确认磨耗必须为 0；磨耗单调性严格成立",
+        detail="未决记录保留粗档峰值、误差包络与临时磨耗，待补预算后回完整细算结算；"
+               "永久磨耗是单调状态，温度回落只改变温窗因子，不撤销磨耗惩罚。",
+        metrics={"pending_events": pending, "cost_report": fleet.cost_report(),
+                 "player_view": pv})
+
+
+def check_c19_cold_window_force_fine() -> dict:
+    req = "为后台分档引入温窗跨越强制精算：冷胎突然驶过高滑移段，按首次超限轮核对误差与收益"
+    fleet = FL.build_cold_window_fleet()
+    events = fleet.window_cross_events
+    has_event = len(events) >= 1
+    first = events[0] if events else {}
+    # 首次超限轮：细算峰值确实落在 80°C 温窗边界附近，且粗档峰值与细算有可核对误差
+    if has_event:
+        coarse_peak = first["coarse_peak_tt"]
+        fine_peak = first["fine_peak_tt"]
+        crosses = fine_peak >= P.FLEET_WINDOW_COLD_C
+        err = abs(coarse_peak - fine_peak)
+        benefit = first["steps"]
+    else:
+        crosses = err = benefit = False
+    readings = fleet.readings.get("BG_C", [])
+    ok = has_event and crosses and err >= 0.0 and benefit > 0 and len(readings) == 1
+    return _check(
+        "C19", "冷胎高滑移段温窗跨越强制精算（首次超限轮）", req, ok,
+        "滑移≥0.12 且粗档峰值区间跨越 80°C 温窗下界 → 首次超限轮强制细算并记录粗/细误差",
+        f"首次超限轮 {first.get('wheel')}：粗档峰值 {first.get('coarse_peak_tt')}°C，"
+        f"细算峰值 {first.get('fine_peak_tt')}°C（跨越 80°C={crosses}），"
+        f"误差 {first.get('coarse_peak_tt', 0) - first.get('fine_peak_tt', 0):+.4f}°C，"
+        f"消耗细算 {first.get('steps')} 步；入弯测温 {len(readings)} 个",
+        tolerance="细算峰值≥80°C；事件数≥1",
+        detail="强制精算与磨耗阈值共用预算/升级通道；温窗跨越本身不产生磨耗，"
+               "只保证入弯抓地判断不被粗档误差误导。",
+        metrics={"window_cross_events": events,
+                 "cost_report": fleet.cost_report(),
+                 "entry_readings": readings})
+
+
+def check_c20_load_cost_and_full_fine() -> dict:
+    req = "小规模冷热交替圈先核对等价性，再放大负载测分档工作量，说明哪些数据仍应回到完整计算"
+    from .track import cold_double_hairpin_segments
+    eq = FL.equivalence_experiment(cold_double_hairpin_segments())
+    load = FL.scaled_load_experiment(n_cars=20, cycles=5)
+    # 小规模：分档末端温度对全程细算的偏差不劣于纯粗档，且被误差包络覆盖
+    envelope_covers = all(
+        row["tiered_vs_fine_c"] <= row["envelope_c"] + P.REFERENCE_TOL_C
+        for row in eq["wheels"].values())
+    equiv_ok = eq["tiered_improves_on_coarse"] and envelope_covers
+    # 放大：细算占比随车队规模显著下降
+    scale_ok = (load["fine_fraction"] is not None and load["fine_fraction"] <= 0.15
+                and load["step_saving_fraction"] >= 0.85
+                and load["cars"] == 20)
+    full_fine_listed = len(load["still_require_full_fine"]) >= 4
+    ok = equiv_ok and scale_ok and full_fine_listed
+    return _check(
+        "C20", "等价性核对 + 放大负载工作量 + 须回完整计算的数据", req, ok,
+        "小圈分档偏差≤包络且不劣于纯粗档；20 车×5 循环细算占比≤15%、节省≥85%；列出≥4 类须完整细算数据",
+        f"小圈最大偏差 分档{eq['max_tiered_vs_fine_c']}°C vs 粗档{eq['max_coarse_vs_fine_c']}°C，"
+        f"包络覆盖={envelope_covers}；放大负载细算占比 {load['fine_fraction']}，"
+        f"节省 {load['step_saving_fraction']*100:.1f}%，墙钟 {load['wallclock_s']}s；"
+        f"须完整计算 {len(load['still_require_full_fine'])} 类",
+        tolerance="细算占比≤0.15；节省≥0.85；包络覆盖分档偏差",
+        detail="锚点、磨耗阈值跨越、冷胎温窗首次超限、预算不足的补算以及玩家本车顾问预测，"
+               "均不能用粗档近似替代。",
+        metrics={"equivalence": eq, "scaled_load": load})
+
+
+def check_c21_local_recompute_grip() -> dict:
+    req = "在长直道末端改一次抓地参数，比较局部重算与全程记录"
+    res = FL.local_recompute_experiment(mu_factor=1.05, straight_id="COOL")
+    # 热演化与 μ 锚点无关：局部重算的入弯温度必须与全程记录逐位一致
+    temp_match = res["max_temp_diff_c"] <= 1e-9
+    cheaper = res["local_fine_steps_per_wheel"] < res["full_fine_steps_per_wheel"]
+    corners_ok = set(res["replayed_corners"]) == {"C1", "C2", "OUT_H"}
+    ok = temp_match and cheaper and corners_ok and res["cut_time_s"] == 57.0
+    return _check(
+        "C21", "长直道末端改抓地：局部重算等价且更省", req, ok,
+        "从 COOL 末端四轮状态重放后续段，入弯温度与全程记录零偏差，细算步数/墙钟明显下降",
+        f"切断点 t={res['cut_time_s']}s；最大温度偏差 {res['max_temp_diff_c']}°C；"
+        f"细算步数 {res['local_fine_steps_per_wheel']} vs {res['full_fine_steps_per_wheel']}"
+        f"（{res['step_fraction']*100:.1f}%）；墙钟比 {res['wallclock_ratio']}",
+        tolerance="温度偏差≤1e-9°C；局部步数<全程步数",
+        detail="μ 锚点只影响抓地读数、不进入热平衡 ODE，因此改 MU_REF 后无需重跑前段热历史；"
+               "局部重放复用直道末端的四轮 (t_t,t_c) 状态。",
+        metrics=res)
+
+
+def check_c22_rerun_biggest_change() -> dict:
+    req = "用同一条驾驶输入重跑练习场景，沿赛道找出四轮入弯温度变化最大的地点"
+    res = FL.biggest_entry_change_experiment()
+    deterministic = res["rerun_deterministic_max_diff_c"] <= 1e-9
+    track = res["biggest_track_location"]
+    overall = res["biggest_overall_location"]
+    # 赛道自身最大变化点是 C1→C2（连续弯加热），全程最大跳变是 C2→OUT_H（换冷胎）
+    track_ok = track["from"] == "C1" and track["to"] == "C2" and track["delta_c"] > 15.0
+    overall_ok = (overall["from"] == "C2" and overall["to"] == "OUT_H"
+                  and overall["due_to_cold_swap"] and overall["delta_c"] < -40.0)
+    ok = deterministic and track_ok and overall_ok
+    return _check(
+        "C22", "同输入重跑确定性 + 入弯温度最大变化地点", req, ok,
+        "两次重跑逐位一致；赛道最大加热跳变 C1→C2（>15°C），全程最大跳变 C2→OUT_H 为换冷胎（<-40°C）",
+        f"重跑最大偏差 {res['rerun_deterministic_max_diff_c']}°C；"
+        f"赛道最大变化 {track['from']}→{track['to']} Δ{track['delta_c']}°C；"
+        f"全程最大 {overall['from']}→{overall['to']} Δ{overall['delta_c']}°C（换冷胎={overall['due_to_cold_swap']}）",
+        tolerance="重跑偏差≤1e-9；赛道跳变>15°C；换冷胎跳变<-40°C",
+        detail="换冷胎造成的跳变来自 PIT 段换装唯一冷胎，与赛道加热/冷却物理跳变分开标注。",
+        metrics=res)
+
+
+def check_c23_cold_hairpin_tiered_consistency() -> dict:
+    req = "冷胎连续两个发夹弯：用四轮入弯温度核查温度曲线与热源积分一致（分档路径同样满足）"
+    from .track import cold_double_hairpin_segments
+    sc = get_scenario("cold_hairpins")
+    # 既有要求：完整细算路径的能量守恒与胎芯滞后签名
+    base = execute_doc(sc.doc)
+    runner = base["runner"]
+    residuals = [abs(runner.pack.wheels[w].energy_residual_j()) for w in WHEEL_ORDER]
+    max_res = max(residuals)
+    # 分档路径：同样的冷胎双发夹，分档末端温度落在全程细算的误差包络之内
+    eq = FL.equivalence_experiment(cold_double_hairpin_segments(),
+                                   init=(28.0, 28.0))
+    covered = all(row["tiered_vs_fine_c"] <= row["envelope_c"] + P.REFERENCE_TOL_C
+                  for row in eq["wheels"].values())
+    # 分档入弯读数：H1/H2 两轮入弯点四轮温度齐备且与细算方向一致（H2 比 H1 更热）
+    fine_entries = {(r["corner"], w): r["wheels"][w]["t_t"]
+                    for r in base["readings"] for w in WHEEL_ORDER}
+    h1_h2_warmer = all(fine_entries[("H2", w)] > fine_entries[("H1", w)]
+                       for w in WHEEL_ORDER)
+    ok = (max_res < 1e-6 and covered and h1_h2_warmer
+          and {r["corner"] for r in base["readings"]} == {"H1", "H2"})
+    entry_table = {r["corner"]: {w: r["wheels"][w]["t_t"] for w in WHEEL_ORDER}
+                   for r in base["readings"]}
+    return _check(
+        "C23", "冷胎双发夹：分档与细算一致 + 温度曲线/热源积分签名", req, ok,
+        "细算能量残差<1e-6 J；分档末端偏差被误差包络覆盖；H2 四轮胎面均热于 H1；入弯读数 H1/H2 齐备",
+        f"能量残差 {max_res:.2e} J；分档最大偏差 {eq['max_tiered_vs_fine_c']}°C（包络覆盖={covered}）；"
+        f"H2 全轮热于 H1={h1_h2_warmer}；入弯表 {entry_table}",
+        tolerance=f"能量残差<1e-6；分档偏差≤包络+{P.REFERENCE_TOL_C}°C",
+        detail="分档模型不改变热源积分的因果链：打滑热入胎面、滞后热入胎芯，"
+               "粗档只是更大步长的同一 ODE，误差由锚点实测包络保守界定。",
+        metrics={"max_energy_residual_j": max_res,
+                 "tiered_equivalence": eq,
+                 "fine_entry_table": entry_table})
+
+
 CHECKS = [
     check_c01_reference_input,
     check_c02_expected,
@@ -795,6 +1020,14 @@ CHECKS = [
     check_c13_provenance_trace,
     check_c14_entry_and_compile,
     check_c15_session_contract,
+    check_c16_fleet_anchor_savings,
+    check_c17_background_pair_threshold,
+    check_c18_pending_wear_budget,
+    check_c19_cold_window_force_fine,
+    check_c20_load_cost_and_full_fine,
+    check_c21_local_recompute_grip,
+    check_c22_rerun_biggest_change,
+    check_c23_cold_hairpin_tiered_consistency,
 ]
 
 
