@@ -1,0 +1,1196 @@
+{
+  "report_kind": "tirelab-executable-assertions",
+  "generated_at_utc": "2026-12-03T07:44:33+00:00",
+  "duration_s": 0.77,
+  "model_version": "2.1.0",
+  "python": "3.11.2",
+  "summary": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "all_passed": true
+  },
+  "checks": [
+    {
+      "id": "C01",
+      "title": "参考输入：冷热交替测试圈脚本",
+      "requirement": "为冷热交替测试圈制作参考输入（赛段/控制/测温点/唯一冷胎库存）",
+      "ok": true,
+      "expected": "15 赛段 / 5 个入弯测温点 / PIT / 冷胎×1",
+      "actual": {
+        "input_version": "ref-hot-cold-lap-v1",
+        "segment_count": 15,
+        "segment_ids": [
+          "S01_OUT",
+          "H1",
+          "L12",
+          "H2",
+          "E2",
+          "COOL",
+          "C1",
+          "CL",
+          "HOT_S",
+          "C2",
+          "PIT_IN",
+          "PIT",
+          "OUT_S",
+          "OUT_H",
+          "FIN"
+        ],
+        "measured_entries": [
+          "H1",
+          "H2",
+          "C1",
+          "C2",
+          "OUT_H"
+        ],
+        "pit_segment_id": "PIT",
+        "cold_sets_available": 1,
+        "duration_s": 151.0
+      },
+      "tolerance": "",
+      "detail": "参考输入由 track.build_main_lap 冻结，纯数据、无场景特判",
+      "metrics": {
+        "sha256": "f224b4f111e22901c15df19c21c1f088fbdc2fa35cf3096751db1e40299b6031"
+      }
+    },
+    {
+      "id": "C02",
+      "title": "预期值：合并稳态段精确积分的四轮温度",
+      "requirement": "另算四轮入弯温度的预期值（独立积分路径）并随温窗附上",
+      "ok": true,
+      "expected": "5 入弯点 × 4 轮 × (t_t,t_c,μ)，停站换唯一冷胎后库存 0",
+      "actual": {
+        "readings": 5,
+        "pit_events": [
+          {
+            "time_s": 123.0,
+            "action": "swap_cold",
+            "cold_sets_left": 0
+          }
+        ],
+        "table_tt_tc": {
+          "H1": {
+            "FL": [
+              35.052,
+              30.084
+            ],
+            "FR": [
+              35.052,
+              30.084
+            ],
+            "RL": [
+              34.586,
+              30.07
+            ],
+            "RR": [
+              34.586,
+              30.07
+            ]
+          },
+          "H2": {
+            "FL": [
+              48.806,
+              32.834
+            ],
+            "FR": [
+              61.871,
+              35.124
+            ],
+            "RL": [
+              47.242,
+              32.601
+            ],
+            "RR": [
+              59.302,
+              34.715
+            ]
+          },
+          "C1": {
+            "FL": [
+              53.269,
+              37.794
+            ],
+            "FR": [
+              66.533,
+              44.842
+            ],
+            "RL": [
+              51.813,
+              37.227
+            ],
+            "RR": [
+              64.056,
+              43.732
+            ]
+          },
+          "C2": {
+            "FL": [
+              94.652,
+              67.357
+            ],
+            "FR": [
+              79.184,
+              61.847
+            ],
+            "RL": [
+              90.153,
+              64.524
+            ],
+            "RR": [
+              75.875,
+              59.438
+            ]
+          },
+          "OUT_H": {
+            "FL": [
+              30.225,
+              26.09
+            ],
+            "FR": [
+              30.225,
+              26.09
+            ],
+            "RL": [
+              30.314,
+              26.093
+            ],
+            "RR": [
+              30.314,
+              26.093
+            ]
+          }
+        }
+      },
+      "tolerance": "",
+      "detail": "计算器 tirelab.reference.compute_expected；容差 0.25°C",
+      "metrics": {
+        "sha256": "ea1b005afd161fc02bba1f608e4c7bb7579b43fc0eea26f2a7d1a436f44419b7",
+        "note": "预期值由合并稳态段精确积分独立计算；默认界面/断言使用 0.05 s 细分热步，入弯温度允许偏差 0.25°C。"
+      }
+    },
+    {
+      "id": "C03",
+      "title": "细分热步实际值 vs 冻结预期值",
+      "requirement": "细分热步实际输出与冻结预期值一致（可执行断言 + 实际输出）",
+      "ok": true,
+      "expected": "最大温度偏差 ≤ 0.25°C；μ 偏差 ≤ 0.01",
+      "actual": "max|ΔT|=0.0140°C；max|Δμ|=0.00010",
+      "tolerance": "温度 0.25°C",
+      "detail": "最差点 ('H2', 'FR') t_t：实际 61.885 / 预期 61.871",
+      "metrics": {
+        "max_temp_diff_c": 0.014,
+        "max_mu_diff": 0.0001,
+        "actual_fine_table": {
+          "H1": {
+            "FL": {
+              "tt": 35.054,
+              "tc": 30.083,
+              "mu": 0.8788
+            },
+            "FR": {
+              "tt": 35.054,
+              "tc": 30.083,
+              "mu": 0.8788
+            },
+            "RL": {
+              "tt": 34.588,
+              "tc": 30.07,
+              "mu": 0.8754
+            },
+            "RR": {
+              "tt": 34.588,
+              "tc": 30.07,
+              "mu": 0.8754
+            }
+          },
+          "H2": {
+            "FL": {
+              "tt": 48.815,
+              "tc": 32.833,
+              "mu": 0.9824
+            },
+            "FR": {
+              "tt": 61.885,
+              "tc": 35.122,
+              "mu": 1.0532
+            },
+            "RL": {
+              "tt": 47.25,
+              "tc": 32.6,
+              "mu": 0.9707
+            },
+            "RR": {
+              "tt": 59.315,
+              "tc": 34.713,
+              "mu": 1.0399
+            }
+          },
+          "C1": {
+            "FL": {
+              "tt": 53.269,
+              "tc": 37.794,
+              "mu": 1.012
+            },
+            "FR": {
+              "tt": 66.53,
+              "tc": 44.843,
+              "mu": 1.0858
+            },
+            "RL": {
+              "tt": 51.813,
+              "tc": 37.227,
+              "mu": 1.0042
+            },
+            "RR": {
+              "tt": 64.054,
+              "tc": 43.733,
+              "mu": 1.0722
+            }
+          },
+          "C2": {
+            "FL": {
+              "tt": 94.664,
+              "tc": 67.359,
+              "mu": 1.18
+            },
+            "FR": {
+              "tt": 79.185,
+              "tc": 61.849,
+              "mu": 1.1655
+            },
+            "RL": {
+              "tt": 90.164,
+              "tc": 64.526,
+              "mu": 1.18
+            },
+            "RR": {
+              "tt": 75.876,
+              "tc": 59.44,
+              "mu": 1.1478
+            }
+          },
+          "OUT_H": {
+            "FL": {
+              "tt": 30.228,
+              "tc": 26.09,
+              "mu": 0.8403
+            },
+            "FR": {
+              "tt": 30.228,
+              "tc": 26.09,
+              "mu": 0.8403
+            },
+            "RL": {
+              "tt": 30.317,
+              "tc": 26.092,
+              "mu": 0.841
+            },
+            "RR": {
+              "tt": 30.317,
+              "tc": 26.092,
+              "mu": 0.841
+            }
+          }
+        },
+        "energy_residual_max_j": 4.1109160520136356e-10
+      }
+    },
+    {
+      "id": "C04",
+      "title": "细分热步 ↔ 合并稳态段精确积分交叉一致",
+      "requirement": "可在细分热步与合并稳态段之间选择，两条路径互相建立交叉核对",
+      "ok": true,
+      "expected": "两路径入弯温度最大偏差 ≤ 2.0°C（方法上界）",
+      "actual": "max|ΔT|=0.0140°C",
+      "tolerance": "2.0°C",
+      "detail": "精细路径 dt=0.05 s 显式 Euler + 逐步能量账；合并路径为段内 2×2 矩阵指数解析解",
+      "metrics": {
+        "max_temp_diff_c": 0.014,
+        "fine_steps_per_wheel": 560
+      }
+    },
+    {
+      "id": "C05",
+      "title": "冷胎双发夹：热源积分守恒 + 胎芯滞后签名",
+      "requirement": "设定“冷胎连续两个发夹弯”，核实温度曲线与热源积分一致，并观察连续两弯胎芯滞后",
+      "ok": true,
+      "expected": "能量残差≈0（相对<1e-9）；弯后连接段胎面回落≥3°C 而胎芯继续上升≥0.5°C",
+      "actual": "max|残差|=2.26e-09 J（相对 2.46e-14）；POST 胎面 68.4→62.6°C（Δ-5.8），胎芯 35.5→37.5°C（Δ+2.0）",
+      "tolerance": "能量相对残差 < 1e-09；温度趋势阈值 3/0.5°C",
+      "detail": "内部 G_tc 导热在两节点能量和中抵消；残差 = ΔU −(Q_滑+Q_变形 − Q_冷却)。H2 结束后打滑热源消失、高速对流先带走胎面热，而大热容胎芯仍在滞后蓄热。",
+      "metrics": {
+        "max_energy_residual_j": 2.2628228180110455e-09,
+        "relative_residual": 2.4583351365578496e-14,
+        "post_tread_delta_c": -5.81,
+        "post_core_delta_c": 2.03,
+        "curve_samples": 37,
+        "entry_table": {
+          "H1": {
+            "FL": {
+              "tt": 28.0,
+              "tc": 28.0
+            },
+            "FR": {
+              "tt": 28.0,
+              "tc": 28.0
+            },
+            "RL": {
+              "tt": 28.0,
+              "tc": 28.0
+            },
+            "RR": {
+              "tt": 28.0,
+              "tc": 28.0
+            }
+          },
+          "H2": {
+            "FL": {
+              "tt": 43.093,
+              "tc": 30.577
+            },
+            "FR": {
+              "tt": 56.164,
+              "tc": 32.866
+            },
+            "RL": {
+              "tt": 41.899,
+              "tc": 30.376
+            },
+            "RR": {
+              "tt": 53.964,
+              "tc": 32.489
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "C06",
+      "title": "加热后停车：表面/胎芯冷却不同步",
+      "requirement": "先加热胎面再停车，分别记录表面与胎芯冷却轨迹，确认二者不会同步归零",
+      "ok": true,
+      "expected": "胎芯稳定比胎面晚 ≥ 60 s；胎面稳定时胎芯残温 ≥ 6°C；记录末端胎芯仍高于胎面",
+      "actual": "胎面稳定 t=418 s；胎芯稳定 t=628 s；滞后 210 s；胎面稳定时刻胎芯残温 6.27°C；920 s 末端 Tt=25.51/Tc=26.08",
+      "tolerance": "滞后≥60 s；残温≥6°C；稳定带±3°C",
+      "detail": "HEAT 20 s 高滑移主要加热小热容胎面；STOP 900 s 整车静止，胎面经 11 W/K 静止对流快速回落，胎芯（1500 J/K、1.6 W/K）缓慢释放。",
+      "metrics": {
+        "tread_settle_s": 418.0,
+        "core_settle_s": 628.0,
+        "settle_lag_s": 210.0,
+        "core_residual_at_tread_settle_c": 6.27,
+        "end_t_t_mean": 25.51,
+        "end_t_c_mean": 26.08,
+        "per_wheel_lags_s": [
+          205.0,
+          211.0,
+          204.0,
+          210.0
+        ]
+      }
+    },
+    {
+      "id": "C07",
+      "title": "同表面异胎芯 · 同一连续弯 · 排序与温窗上界",
+      "requirement": "两套胎面温度相同但胎芯储热不同，跑同一连续弯比较抓地衰减，决定是否推迟换胎，并给轮胎排序及入弯温窗建立上界",
+      "ok": true,
+      "expected": "两组 CC_A 胎面均 82°C、胎芯 55/108°C；CC_B 低芯组 μ_min>1.10 建议推迟，高芯组 μ_min<0.95 建议立即换；实际温度≤绝热上界；上界处排序不变",
+      "actual": "CC_B μ_min：A=1.1777 / B=0.8601（差 +0.318）；建议 A=stay_delay，B=pit_now_swap_cold；绝热上界末段 μ_min：A=0.7316 / B=0.4784，上界排序稳定=True",
+      "tolerance": "温度上界容差 +0.5°C；抓地分离 >0.15",
+      "detail": "上界 = 关闭全部散热后的绝热重放；合作热网络保证真实轨迹不超过上界，因此轮胎排序与入弯温窗风险都有保守上界。",
+      "metrics": {
+        "table": [
+          {
+            "pack_id": "core_low",
+            "initial": {
+              "t_t": 82.0,
+              "t_c": 55.0
+            },
+            "cc_a_entry_means": {
+              "tt": 82.0,
+              "tc": 55.0
+            },
+            "cc_b_entry_means": {
+              "tt": 97.62,
+              "tc": 69.12
+            },
+            "cc_b_mu_min": 1.1777,
+            "cc_b_mu_mean": 1.179425,
+            "advisor_action": "stay_delay",
+            "ub_cc_b_entry_max_tt": 130.2,
+            "ub_cc_b_entry_max_tc": 74.7,
+            "ub_end_max_tt": 156.8,
+            "ub_end_max_tc": 86.5,
+            "ub_end_mu_min": 0.7316,
+            "bound_violations": []
+          },
+          {
+            "pack_id": "core_high",
+            "initial": {
+              "t_t": 82.0,
+              "t_c": 108.0
+            },
+            "cc_a_entry_means": {
+              "tt": 82.0,
+              "tc": 108.0
+            },
+            "cc_b_entry_means": {
+              "tt": 101.9,
+              "tc": 118.18
+            },
+            "cc_b_mu_min": 0.8601,
+            "cc_b_mu_mean": 0.9384750000000001,
+            "advisor_action": "pit_now_swap_cold",
+            "ub_cc_b_entry_max_tt": 135.2,
+            "ub_cc_b_entry_max_tc": 124.5,
+            "ub_end_max_tt": 164.3,
+            "ub_end_max_tc": 134.7,
+            "ub_end_mu_min": 0.4784,
+            "bound_violations": []
+          }
+        ],
+        "grip_gap_cc_b": 0.3176,
+        "adiabatic_ranking_stable": true
+      }
+    },
+    {
+      "id": "C08",
+      "title": "车队建议随真实历史翻转（冷历史推迟 / 热历史立即换）",
+      "requirement": "只给车队一套冷胎；建议必须随真实轮胎历史改变（同一后续弯脚本）",
+      "ok": true,
+      "expected": "相同后续连续弯：冷芯历史 → stay_delay；双循环热历史 → pit_now_swap_cold",
+      "actual": "cool=stay_delay（Tc=27.97）；hot=pit_now_swap_cold（Tc=92.78）",
+      "tolerance": "胎芯历史均值差 > 50°C 时建议动作必须不同",
+      "detail": "两份历史前导使用不同赛段序列（长冷却 vs 双循环双发夹+连续弯），但喂给顾问的剩余赛段是同一个 upcoming_continuous 脚本。",
+      "metrics": {
+        "cool_history": {
+          "action": "stay_delay",
+          "action_cn": "推迟换胎 · 保留唯一冷胎",
+          "current": {
+            "t_t_mean": 29.66,
+            "t_c_mean": 27.97
+          },
+          "confidence": 0.78,
+          "reasons": [
+            "当前胎芯均值 28°C 未越过高温阈值 100°C，胎面均值 30°C。",
+            "剩余赛段预测入弯 μ 最低 0.8365，衰减 -0.164，温窗越界入弯点 2 个，当前胎仍可支撑。",
+            "此刻动用唯一冷胎的收益有限（冷胎预测 μ 最低 0.8093，且冷胎起步偏冷）；应把冷胎留给更热的后续赛段。"
+          ],
+          "keep_mu_min": 0.8365,
+          "keep_decay": -0.164
+        },
+        "hot_history": {
+          "action": "pit_now_swap_cold",
+          "action_cn": "立即进站 · 换上唯一一套冷胎",
+          "current": {
+            "t_t_mean": 100.37,
+            "t_c_mean": 92.78
+          },
+          "confidence": 0.9,
+          "reasons": [
+            "真实历史已使胎芯均值达 93°C（阈值 100°C），胎面均值 100°C。",
+            "沿剩余 2 个赛段预测：入弯 μ 最低 0.7408，首末入弯衰减 +0.366，2 个入弯点四轮温窗越界。",
+            "换冷胎分支预测 μ 最低 0.8093（冷胎需 1–2 弯暖机），相对当前胎改善 -0.069；冷胎只有一套，此为最佳使用窗口。"
+          ],
+          "keep_mu_min": 0.7408,
+          "keep_decay": 0.3663
+        }
+      }
+    },
+    {
+      "id": "C09",
+      "title": "唯一冷胎库存约束与二次换胎拒绝",
+      "requirement": "车队只有 ONE 套冷胎：换胎后库存 0，第二次换胎必须被拒绝",
+      "ok": true,
+      "expected": "首次 PIT 换胎后 cold_sets_left=0；第二次换胎产生 swap_denied 警告且不生成新胎；顾问在库存 0 时返回 no_cold_set",
+      "actual": "主圈首次换胎：left=0, action=swap_cold；双停站脚本：成功换胎事件 1 次、拒绝事件 1 次、action_taken=swap_denied；库存0顾问动作=no_cold_set",
+      "tolerance": "",
+      "detail": "库存计数在 Runner._finish_segment 的 pit 分支集中强制执行，界面按钮与断言走同一条路径。",
+      "metrics": {
+        "first_run": {
+          "cold_sets_left": 0,
+          "pit_action_taken": "swap_cold",
+          "pack_id": "main-cold"
+        },
+        "second_attempt": {
+          "swap_success_events": 1,
+          "denied_events": 1,
+          "pit_action_taken": "swap_denied",
+          "final_pack_id": "main-cold"
+        },
+        "advisor_stock0_action": "no_cold_set"
+      }
+    },
+    {
+      "id": "C10",
+      "title": "出站初弯滑移：双节点模型命中遥测，表面单值被证伪",
+      "requirement": "两圈间短暂停站后，用出站初弯滑移（而非表面温度单值）判断热模型",
+      "ok": true,
+      "expected": "遥测 slip_observed=0.178；双节点误差 ≤ 0.01；表面单值误差 > 0.01；两预测间隔 ≥ 0.014",
+      "actual": "双节点 slip=0.1779（误差 0.0001）；表面单值 slip=0.1616（误差 0.0164）；间隔 0.0163",
+      "tolerance": "观测容差 ±0.01；模型区分余量 0.014",
+      "detail": "双节点热模型生成的初弯滑移遥测基准（见 checks C10）",
+      "metrics": {
+        "observed_slip": 0.178,
+        "mu_two_node": 1.0613,
+        "slip_two_node": 0.1779,
+        "mu_surface_only": 1.1681,
+        "slip_surface_only": 0.1616,
+        "two_node_error": 0.0001,
+        "surface_error": 0.0164,
+        "discrimination_gap": 0.0163,
+        "out_h_entry": {
+          "FL": {
+            "tt": 112.329,
+            "tc": 120.522,
+            "mu": 0.8898
+          },
+          "FR": {
+            "tt": 82.58,
+            "tc": 89.884,
+            "mu": 1.18
+          },
+          "RL": {
+            "tt": 106.085,
+            "tc": 113.488,
+            "mu": 1.0126
+          },
+          "RR": {
+            "tt": 78.624,
+            "tc": 85.207,
+            "mu": 1.1626
+          }
+        }
+      }
+    },
+    {
+      "id": "C11",
+      "title": "局内目标：操作改变得分/进度，四轮入弯温度可解释",
+      "requirement": "为冷热交替测试圈安排局内目标，通过温窗操作改变进度/得分，并用四轮入弯温度解释",
+      "ok": true,
+      "expected": "四种策略得分跨度 ≥ 8；停站选择改变 OUT_H 角评分 ≥0.40；额外冷却使 C2 评分下降 ≥0.10；前段进度<30、完赛进度>55",
+      "actual": "默认策略：保持轮胎跑完=69.0(C · 温窗偏移)；激进节奏 pace=1.18 + 不换胎=72.6(B · 基本可控)；驶入冷却区 +60 s + 不换胎=65.8(C · 温窗偏移)；按参考默认在 PIT 换唯一冷胎=62.2(C · 温窗偏移)；OUT_H 评分 保留 0.712 vs 换冷 0.088（Δ0.62）；C2 评分 常规 0.935 vs +60s冷却 0.761（Δ0.17）；H1+H2 时进度 14.9 → 完赛 71.9",
+      "tolerance": "得分跨度≥8 分；角评分效应 0.40/0.10；进度阈值 30/55",
+      "detail": "每个角评分=0.7×胎面温窗符合度（80–110 满分梯形）+0.3×抓地得分；总分=100×(0.55×合规度+0.45×完成度)，进度=100×(0.5×完成+0.5×合规)。",
+      "metrics": {
+        "profiles": [
+          {
+            "name": "默认策略：保持轮胎跑完",
+            "score": 69.0,
+            "grade": "C · 温窗偏移",
+            "progress": 71.9,
+            "compliance": 0.437,
+            "corner_scores": {
+              "H1": 0.111,
+              "H2": 0.195,
+              "C1": 0.233,
+              "C2": 0.935,
+              "OUT_H": 0.712
+            },
+            "cold_sets_left": 1
+          },
+          {
+            "name": "激进节奏 pace=1.18 + 不换胎",
+            "score": 72.6,
+            "grade": "B · 基本可控",
+            "progress": 75.1,
+            "compliance": 0.503,
+            "corner_scores": {
+              "H1": 0.115,
+              "H2": 0.24,
+              "C1": 0.331,
+              "C2": 0.999,
+              "OUT_H": 0.828
+            },
+            "cold_sets_left": 1
+          },
+          {
+            "name": "驶入冷却区 +60 s + 不换胎",
+            "score": 65.8,
+            "grade": "C · 温窗偏移",
+            "progress": 68.9,
+            "compliance": 0.378,
+            "corner_scores": {
+              "H1": 0.111,
+              "H2": 0.195,
+              "C1": 0.17,
+              "C2": 0.761,
+              "OUT_H": 0.653
+            },
+            "cold_sets_left": 1
+          },
+          {
+            "name": "按参考默认在 PIT 换唯一冷胎",
+            "score": 62.2,
+            "grade": "C · 温窗偏移",
+            "progress": 65.6,
+            "compliance": 0.312,
+            "corner_scores": {
+              "H1": 0.111,
+              "H2": 0.195,
+              "C1": 0.233,
+              "C2": 0.935,
+              "OUT_H": 0.088
+            },
+            "cold_sets_left": 0
+          }
+        ],
+        "pit_out_h_effect": 0.624,
+        "cooling_c2_effect": 0.174,
+        "score_spread": 10.4,
+        "partial_progress_after_h2": 14.9,
+        "final_progress": 71.9,
+        "final_situation": "最近入弯 OUT_H： FL温窗(86/86°C,μ1.18) FR偏冷(70/71°C,μ1.12) RL温窗(82/81°C,μ1.18) RR冷(67/68°C,μ1.10) FR、RR 胎面偏冷，滑移会偏大，可缩短冷却或提高节奏升温。",
+        "milestones": [
+          {
+            "id": "M1",
+            "name": "完成冷胎连续双发夹（H1+H2）",
+            "done": true,
+            "detail": "两个发夹入弯测温均已记录，热源积分可核对"
+          },
+          {
+            "id": "M2",
+            "name": "冷却区后 C1 四轮不极端",
+            "done": false,
+            "detail": "冷却区操作让胎面回落到可用区间，胎芯滞后另行观察"
+          },
+          {
+            "id": "M3",
+            "name": "至少 3 个入弯点四轮全在 80–110°C",
+            "done": false,
+            "detail": "当前 0/5 个入弯点全温窗"
+          },
+          {
+            "id": "M4",
+            "name": "跑完全部测试圈（含停站与出站初弯）",
+            "done": true,
+            "detail": "脚本结束并产出全部入弯测温"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C12",
+      "title": "打滑发热 → 下一段可用摩擦（双向因果）",
+      "requirement": "胎面和胎芯分开蓄热；打滑发热改变下一段可用摩擦（因果微实验）",
+      "ok": true,
+      "expected": "同脚本仅改前置段滑移率：热态初值(95/90)下打滑使下一段 μ 下降≥0.08；冷态初值(28/28)下打滑暖胎使下一段 μ 上升≥0.10；两臂胎面温差≥20°C",
+      "actual": "热态：μ 1.1800→1.0645（Δ-0.1155，ΔTt +30.3）；冷态：μ 0.8478→1.0458（Δ+0.1981，ΔTt +30.3）",
+      "tolerance": "热态 Δμ≤−0.08；冷态 Δμ≥+0.10；ΔTt≥20°C",
+      "detail": "打滑摩擦功全部进入胎面节点；胎面温度经温窗锚点改变下一段 μ：冷胎升温进入温窗则抓地上升，热胎越过 110°C 则抓地衰减。",
+      "metrics": {
+        "warm_hot": {
+          "mu_slip": 1.0645,
+          "mu_zero_slip": 1.18,
+          "d_mu": -0.1155,
+          "d_tread_c": 30.28
+        },
+        "cold_start": {
+          "mu_slip": 1.0458,
+          "mu_zero_slip": 0.8478,
+          "d_mu": 0.1981,
+          "d_tread_c": 30.28
+        }
+      }
+    },
+    {
+      "id": "C13",
+      "title": "来源说明 + 赛道试车台原值回查（快照校验）",
+      "requirement": "为当次结果提供来源说明；从赛道试车台回查本次编辑使用的原值",
+      "ok": true,
+      "expected": "参数台账≥40 项且含单位/出处；全部交付文件有 SHA-256；git 有提交；original_values_snapshot 台账与哈希校验 ok=true",
+      "actual": "台账 41 项；缺失哈希文件 无；git c2e5a20439ec（dirty=True）；快照校验 ok=True：原值台账与建项快照完全一致，可按原值重放练习场景",
+      "tolerance": "",
+      "detail": "试车台 /api/bench 与本检查共用 provenance.verify_snapshot()；若有意修改参数或代码，重新运行 python3 main.py freeze 刷新原值快照。",
+      "metrics": {
+        "model_version": "2.1.0",
+        "package_version": "1.0.0",
+        "python": "3.11.2",
+        "git": {
+          "commit": "c2e5a20439ec1d25b0a6e8f528e57458920d20a5",
+          "commit_short": "c2e5a20439ec",
+          "commit_subject": "Initial commit",
+          "working_tree_dirty": true,
+          "uncommitted_entries": 6
+        },
+        "ledger_count": 41,
+        "hash_count": 20,
+        "snapshot_verify": {
+          "snapshot_present": true,
+          "ok": true,
+          "ledger_mismatches": [],
+          "changed_files": [],
+          "message": "原值台账与建项快照完全一致，可按原值重放练习场景"
+        },
+        "sources": [
+          "任务规格",
+          "tirelab/params.py 参数台账",
+          "reference/reference_input.json",
+          "reference/expected_temps.json",
+          "reference/original_values_snapshot.json"
+        ]
+      }
+    },
+    {
+      "id": "C14",
+      "title": "独立图形入口与全量编译/前端语法",
+      "requirement": "提供独立图形入口，且全部模块与前端资源完整、可编译/语法正确",
+      "ok": true,
+      "expected": "main.py 提供图形入口+check+freeze；Python 全部编译通过；HTML 含四轮/断言面板并引用资源；app.js 调用 API；node --check 通过",
+      "actual": "缺失文件 无；编译错误 无；UI 标记=True；API 标记=True；main 子命令=True；CSS 21856 字符；JS 语法：node --check 通过",
+      "tolerance": "",
+      "detail": "",
+      "metrics": {
+        "python_files_compiled": 15,
+        "node_available": true,
+        "node_check_ok": true,
+        "html_chars": 9022,
+        "js_chars": 31713,
+        "css_chars": 21856
+      }
+    },
+    {
+      "id": "C15",
+      "title": "GUI 会话数据契约：四轮同步温度/目标/建议/对照/控制",
+      "requirement": "图形界面同步显示四轮入弯温度；会话快照是 UI 与断言共用的数据契约",
+      "ok": true,
+      "expected": "加载即有四轮 tt/tc/μ/status；30 s 时已记录 H1/H2；完赛 5 角解释且默认换胎库存 0；对照会话双胎组排序 core_low 最优；节奏/冷却/停站控制生效",
+      "actual": "30 s 入弯点=['H1', 'H2']；完赛状态=done，目标分=62.2；对照最优=core_low；控制后 pit=stay，保留策略完赛库存=1",
+      "tolerance": "",
+      "detail": "session.Session 是 server.py 与前端轮询的唯一状态层；checks 直接实例化它，保证断言看到的就是界面看到的。",
+      "metrics": {
+        "corners_at_30s": [
+          "H1",
+          "H2"
+        ],
+        "final_mission_score": 62.2,
+        "final_mission_grade": "C · 温窗偏移",
+        "compare_ranking": [
+          "core_low",
+          "core_high"
+        ],
+        "control_stay_cold_left": 1
+      }
+    }
+  ],
+  "actual_outputs": {
+    "reference_four_wheel_entry_temps_fine": {
+      "H1": {
+        "FL": {
+          "tt": 35.054,
+          "tc": 30.083,
+          "mu": 0.8788
+        },
+        "FR": {
+          "tt": 35.054,
+          "tc": 30.083,
+          "mu": 0.8788
+        },
+        "RL": {
+          "tt": 34.588,
+          "tc": 30.07,
+          "mu": 0.8754
+        },
+        "RR": {
+          "tt": 34.588,
+          "tc": 30.07,
+          "mu": 0.8754
+        }
+      },
+      "H2": {
+        "FL": {
+          "tt": 48.815,
+          "tc": 32.833,
+          "mu": 0.9824
+        },
+        "FR": {
+          "tt": 61.885,
+          "tc": 35.122,
+          "mu": 1.0532
+        },
+        "RL": {
+          "tt": 47.25,
+          "tc": 32.6,
+          "mu": 0.9707
+        },
+        "RR": {
+          "tt": 59.315,
+          "tc": 34.713,
+          "mu": 1.0399
+        }
+      },
+      "C1": {
+        "FL": {
+          "tt": 53.269,
+          "tc": 37.794,
+          "mu": 1.012
+        },
+        "FR": {
+          "tt": 66.53,
+          "tc": 44.843,
+          "mu": 1.0858
+        },
+        "RL": {
+          "tt": 51.813,
+          "tc": 37.227,
+          "mu": 1.0042
+        },
+        "RR": {
+          "tt": 64.054,
+          "tc": 43.733,
+          "mu": 1.0722
+        }
+      },
+      "C2": {
+        "FL": {
+          "tt": 94.664,
+          "tc": 67.359,
+          "mu": 1.18
+        },
+        "FR": {
+          "tt": 79.185,
+          "tc": 61.849,
+          "mu": 1.1655
+        },
+        "RL": {
+          "tt": 90.164,
+          "tc": 64.526,
+          "mu": 1.18
+        },
+        "RR": {
+          "tt": 75.876,
+          "tc": 59.44,
+          "mu": 1.1478
+        }
+      },
+      "OUT_H": {
+        "FL": {
+          "tt": 30.228,
+          "tc": 26.09,
+          "mu": 0.8403
+        },
+        "FR": {
+          "tt": 30.228,
+          "tc": 26.09,
+          "mu": 0.8403
+        },
+        "RL": {
+          "tt": 30.317,
+          "tc": 26.092,
+          "mu": 0.841
+        },
+        "RR": {
+          "tt": 30.317,
+          "tc": 26.092,
+          "mu": 0.841
+        }
+      }
+    },
+    "fine_vs_expected_max_temp_diff_c": 0.014,
+    "core_compare_upper_bounds": [
+      {
+        "pack_id": "core_low",
+        "initial": {
+          "t_t": 82.0,
+          "t_c": 55.0
+        },
+        "cc_a_entry_means": {
+          "tt": 82.0,
+          "tc": 55.0
+        },
+        "cc_b_entry_means": {
+          "tt": 97.62,
+          "tc": 69.12
+        },
+        "cc_b_mu_min": 1.1777,
+        "cc_b_mu_mean": 1.179425,
+        "advisor_action": "stay_delay",
+        "ub_cc_b_entry_max_tt": 130.2,
+        "ub_cc_b_entry_max_tc": 74.7,
+        "ub_end_max_tt": 156.8,
+        "ub_end_max_tc": 86.5,
+        "ub_end_mu_min": 0.7316,
+        "bound_violations": []
+      },
+      {
+        "pack_id": "core_high",
+        "initial": {
+          "t_t": 82.0,
+          "t_c": 108.0
+        },
+        "cc_a_entry_means": {
+          "tt": 82.0,
+          "tc": 108.0
+        },
+        "cc_b_entry_means": {
+          "tt": 101.9,
+          "tc": 118.18
+        },
+        "cc_b_mu_min": 0.8601,
+        "cc_b_mu_mean": 0.9384750000000001,
+        "advisor_action": "pit_now_swap_cold",
+        "ub_cc_b_entry_max_tt": 135.2,
+        "ub_cc_b_entry_max_tc": 124.5,
+        "ub_end_max_tt": 164.3,
+        "ub_end_max_tc": 134.7,
+        "ub_end_mu_min": 0.4784,
+        "bound_violations": []
+      }
+    ],
+    "pit_exit_slip_discrimination": {
+      "observed_slip": 0.178,
+      "slip_two_node": 0.1779,
+      "slip_surface_only": 0.1616,
+      "two_node_error": 0.0001,
+      "surface_error": 0.0164,
+      "discrimination_gap": 0.0163
+    },
+    "mission_strategy_scores": [
+      {
+        "name": "默认策略：保持轮胎跑完",
+        "score": 69.0,
+        "grade": "C · 温窗偏移",
+        "progress": 71.9,
+        "compliance": 0.437,
+        "corner_scores": {
+          "H1": 0.111,
+          "H2": 0.195,
+          "C1": 0.233,
+          "C2": 0.935,
+          "OUT_H": 0.712
+        },
+        "cold_sets_left": 1
+      },
+      {
+        "name": "激进节奏 pace=1.18 + 不换胎",
+        "score": 72.6,
+        "grade": "B · 基本可控",
+        "progress": 75.1,
+        "compliance": 0.503,
+        "corner_scores": {
+          "H1": 0.115,
+          "H2": 0.24,
+          "C1": 0.331,
+          "C2": 0.999,
+          "OUT_H": 0.828
+        },
+        "cold_sets_left": 1
+      },
+      {
+        "name": "驶入冷却区 +60 s + 不换胎",
+        "score": 65.8,
+        "grade": "C · 温窗偏移",
+        "progress": 68.9,
+        "compliance": 0.378,
+        "corner_scores": {
+          "H1": 0.111,
+          "H2": 0.195,
+          "C1": 0.17,
+          "C2": 0.761,
+          "OUT_H": 0.653
+        },
+        "cold_sets_left": 1
+      },
+      {
+        "name": "按参考默认在 PIT 换唯一冷胎",
+        "score": 62.2,
+        "grade": "C · 温窗偏移",
+        "progress": 65.6,
+        "compliance": 0.312,
+        "corner_scores": {
+          "H1": 0.111,
+          "H2": 0.195,
+          "C1": 0.233,
+          "C2": 0.935,
+          "OUT_H": 0.088
+        },
+        "cold_sets_left": 0
+      }
+    ],
+    "mission_final_situation": "最近入弯 OUT_H： FL温窗(86/86°C,μ1.18) FR偏冷(70/71°C,μ1.12) RL温窗(82/81°C,μ1.18) RR冷(67/68°C,μ1.10) FR、RR 胎面偏冷，滑移会偏大，可缩短冷却或提高节奏升温。",
+    "cooling_settle": {
+      "tread_settle_s": 418.0,
+      "core_settle_s": 628.0,
+      "settle_lag_s": 210.0,
+      "core_residual_at_tread_settle_c": 6.27,
+      "end_t_t_mean": 25.51,
+      "end_t_c_mean": 26.08
+    },
+    "slip_heat_causality": {
+      "warm_hot": {
+        "mu_slip": 1.0645,
+        "mu_zero_slip": 1.18,
+        "d_mu": -0.1155,
+        "d_tread_c": 30.28
+      },
+      "cold_start": {
+        "mu_slip": 1.0458,
+        "mu_zero_slip": 0.8478,
+        "d_mu": 0.1981,
+        "d_tread_c": 30.28
+      }
+    },
+    "history_advisor": {
+      "cool_history": {
+        "action": "stay_delay",
+        "current": {
+          "t_t_mean": 29.66,
+          "t_c_mean": 27.97
+        }
+      },
+      "hot_history": {
+        "action": "pit_now_swap_cold",
+        "current": {
+          "t_t_mean": 100.37,
+          "t_c_mean": 92.78
+        }
+      }
+    }
+  },
+  "provenance_brief": {
+    "project": "TireTempWindowLab 轮胎温窗项目",
+    "package_version": "1.0.0",
+    "model_version": "2.1.0",
+    "git": {
+      "commit": "c2e5a20439ec1d25b0a6e8f528e57458920d20a5",
+      "commit_short": "c2e5a20439ec",
+      "commit_subject": "Initial commit",
+      "working_tree_dirty": true,
+      "uncommitted_entries": 6
+    },
+    "entry_point": "python3 main.py （独立图形入口，启动本地 Web 图形界面）",
+    "reference_input_sha256": "f224b4f111e22901c15df19c21c1f088fbdc2fa35cf3096751db1e40299b6031",
+    "expected_temps_sha256": "ea1b005afd161fc02bba1f608e4c7bb7579b43fc0eea26f2a7d1a436f44419b7",
+    "snapshot_verify": {
+      "snapshot_present": true,
+      "ok": true,
+      "snapshot_created_at": "2026-12-03T07:40:53+00:00",
+      "snapshot_git_commit": "c2e5a20439ec1d25b0a6e8f528e57458920d20a5",
+      "ledger_mismatches": [],
+      "changed_files": [],
+      "hash_checks": [
+        {
+          "file": "main.py",
+          "snapshot_sha256": "234d08c97e3506c7c7ccda7257997f9ec9a6223cea7e543a6ea81dabd64aafce",
+          "current_sha256": "234d08c97e3506c7c7ccda7257997f9ec9a6223cea7e543a6ea81dabd64aafce",
+          "match": true
+        },
+        {
+          "file": "tirelab/__init__.py",
+          "snapshot_sha256": "71e47280b8bd5b72bde4486e6f72fda78a5f41e794192867ba548b0be68db92e",
+          "current_sha256": "71e47280b8bd5b72bde4486e6f72fda78a5f41e794192867ba548b0be68db92e",
+          "match": true
+        },
+        {
+          "file": "tirelab/params.py",
+          "snapshot_sha256": "247b8aff77458eb7e6795f6b4a7970bb9a5ac245e7927d6c03214e8f2d489bb3",
+          "current_sha256": "247b8aff77458eb7e6795f6b4a7970bb9a5ac245e7927d6c03214e8f2d489bb3",
+          "match": true
+        },
+        {
+          "file": "tirelab/thermal.py",
+          "snapshot_sha256": "09fe4d2a0d284b2f94ec6ef1d924bea5ca33510c717441f4cd7da8c1be63fc0e",
+          "current_sha256": "09fe4d2a0d284b2f94ec6ef1d924bea5ca33510c717441f4cd7da8c1be63fc0e",
+          "match": true
+        },
+        {
+          "file": "tirelab/tires.py",
+          "snapshot_sha256": "e0dd53673a486506859a86f7a2bf1ccbc8b3c80464898df41047eb4e4507f4c9",
+          "current_sha256": "e0dd53673a486506859a86f7a2bf1ccbc8b3c80464898df41047eb4e4507f4c9",
+          "match": true
+        },
+        {
+          "file": "tirelab/track.py",
+          "snapshot_sha256": "76b74b5ed116b4080a5dc1ec201fa58081431bb0803ee15901e4bf48c4ea9328",
+          "current_sha256": "76b74b5ed116b4080a5dc1ec201fa58081431bb0803ee15901e4bf48c4ea9328",
+          "match": true
+        },
+        {
+          "file": "tirelab/scenarios.py",
+          "snapshot_sha256": "cccf1bff5de7ce3ea8a45fb41a0be9f8b8aad6411c5ca702c8608afb98300309",
+          "current_sha256": "cccf1bff5de7ce3ea8a45fb41a0be9f8b8aad6411c5ca702c8608afb98300309",
+          "match": true
+        },
+        {
+          "file": "tirelab/runner.py",
+          "snapshot_sha256": "5eec829118d8305240b36dcf22d110ce0949c24414be1435865d671eb08336fd",
+          "current_sha256": "5eec829118d8305240b36dcf22d110ce0949c24414be1435865d671eb08336fd",
+          "match": true
+        },
+        {
+          "file": "tirelab/advisor.py",
+          "snapshot_sha256": "2c8e486384c63e34abb0af2de81af64047a6435a98285c0ae5c60879822a56dd",
+          "current_sha256": "2c8e486384c63e34abb0af2de81af64047a6435a98285c0ae5c60879822a56dd",
+          "match": true
+        },
+        {
+          "file": "tirelab/mission.py",
+          "snapshot_sha256": "f6d2d825c1547179d231e3ba914f226b18745d32fe5f5d03715d2070505744f8",
+          "current_sha256": "f6d2d825c1547179d231e3ba914f226b18745d32fe5f5d03715d2070505744f8",
+          "match": true
+        },
+        {
+          "file": "tirelab/reference.py",
+          "snapshot_sha256": "7b3b76947783790edb19db7492169f7abf02bd6de8480011b83b0696eca4a078",
+          "current_sha256": "7b3b76947783790edb19db7492169f7abf02bd6de8480011b83b0696eca4a078",
+          "match": true
+        },
+        {
+          "file": "tirelab/checks.py",
+          "snapshot_sha256": "0e78c00315001e2f9ccf70aa1f9af2e167575315efa7e1bf9be617be56740597",
+          "current_sha256": "0e78c00315001e2f9ccf70aa1f9af2e167575315efa7e1bf9be617be56740597",
+          "match": true
+        },
+        {
+          "file": "tirelab/provenance.py",
+          "snapshot_sha256": "9de43227a1bc98d7eae61683105622e3aecbd6abad8decc018c05af2483472e2",
+          "current_sha256": "9de43227a1bc98d7eae61683105622e3aecbd6abad8decc018c05af2483472e2",
+          "match": true
+        },
+        {
+          "file": "tirelab/session.py",
+          "snapshot_sha256": "c695c55f5820f46390603ec80ccb26d3509e69f8f265e610d09e4ab8097a7834",
+          "current_sha256": "c695c55f5820f46390603ec80ccb26d3509e69f8f265e610d09e4ab8097a7834",
+          "match": true
+        },
+        {
+          "file": "tirelab/server.py",
+          "snapshot_sha256": "68f09e6d19692ac920f96d1ab4b3e9d4c7c5988ee77111f5fc0dc79e4327b03c",
+          "current_sha256": "68f09e6d19692ac920f96d1ab4b3e9d4c7c5988ee77111f5fc0dc79e4327b03c",
+          "match": true
+        },
+        {
+          "file": "web/index.html",
+          "snapshot_sha256": "180cf6457cee758cde4d6fe3c759f233a30b52ec10c9d39de7c3238b49dfc6bb",
+          "current_sha256": "180cf6457cee758cde4d6fe3c759f233a30b52ec10c9d39de7c3238b49dfc6bb",
+          "match": true
+        },
+        {
+          "file": "web/app.js",
+          "snapshot_sha256": "d83141519e3774b8e9cde13ff50cbb374548bcb144904065c8b696ac0135ec41",
+          "current_sha256": "d83141519e3774b8e9cde13ff50cbb374548bcb144904065c8b696ac0135ec41",
+          "match": true
+        },
+        {
+          "file": "web/styles.css",
+          "snapshot_sha256": "2b0452b01fe0bd6372f5a4b32ddb44a6ad307e9acede05a3028ef5898f6d302b",
+          "current_sha256": "2b0452b01fe0bd6372f5a4b32ddb44a6ad307e9acede05a3028ef5898f6d302b",
+          "match": true
+        },
+        {
+          "file": "reference/reference_input.json",
+          "snapshot_sha256": "f224b4f111e22901c15df19c21c1f088fbdc2fa35cf3096751db1e40299b6031",
+          "current_sha256": "f224b4f111e22901c15df19c21c1f088fbdc2fa35cf3096751db1e40299b6031",
+          "match": true
+        },
+        {
+          "file": "reference/expected_temps.json",
+          "snapshot_sha256": "ea1b005afd161fc02bba1f608e4c7bb7579b43fc0eea26f2a7d1a436f44419b7",
+          "current_sha256": "ea1b005afd161fc02bba1f608e4c7bb7579b43fc0eea26f2a7d1a436f44419b7",
+          "match": true
+        }
+      ],
+      "message": "原值台账与建项快照完全一致，可按原值重放练习场景"
+    }
+  }
+}

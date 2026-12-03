@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轮胎温窗项目 · TireTempWindowLab</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">🌡️</div>
+    <div>
+      <h1>轮胎温窗项目 <span class="brand-en">TireTempWindowLab</span></h1>
+      <p class="brand-sub">双节点胎面/胎芯热模型 · 弯道抓地 · 车队进站建议 · 可执行断言</p>
+    </div>
+  </div>
+  <div class="topbadges">
+    <span class="badge" id="badge-model">模型 --</span>
+    <span class="badge badge-ok" id="badge-snapshot">原值快照检查中…</span>
+    <span class="badge" id="badge-clock">--:--:--</span>
+  </div>
+</header>
+
+<section class="scenario-strip" id="scenario-strip" aria-label="练习场景"></section>
+
+<main class="dashboard">
+  <!-- 左列：播放控制 + 赛道示意 + 操作 -->
+  <section class="col col-left">
+    <div class="panel transport-panel">
+      <div class="transport-row">
+        <button id="btn-play" class="btn btn-primary" title="播放/继续">▶ 播放</button>
+        <button id="btn-pause" class="btn" title="暂停">⏸ 暂停</button>
+        <button id="btn-step" class="btn" title="单步推进 1 s">⏭ 单步</button>
+        <button id="btn-reset" class="btn btn-ghost" title="重置当前场景">↺ 重置</button>
+        <label class="speed-label">速度
+          <select id="sel-speed">
+            <option value="1">1×</option>
+            <option value="4">4×</option>
+            <option value="12" selected>12×</option>
+            <option value="40">40×</option>
+          </select>
+        </label>
+      </div>
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="lap-progress"></div></div>
+        <span class="time-text" id="time-text">0.0 / 0 s</span>
+      </div>
+      <div class="segment-now" id="segment-now">尚未加载场景</div>
+      <div class="pace-row">
+        <label for="pace-slider">驾驶节奏 <b id="pace-value">1.00×</b></label>
+        <input type="range" id="pace-slider" min="0.7" max="1.3" step="0.02" value="1.0">
+      </div>
+      <div class="action-grid">
+        <button id="btn-cool" class="btn btn-cool">❄ 驶入冷却区 +15 s</button>
+        <button id="btn-pit-swap" class="btn btn-pit">🔧 停站：换唯一冷胎（<span id="cold-left">1</span> 套）</button>
+        <button id="btn-pit-stay" class="btn btn-ghost">⏱ 停站：保留轮胎 · 推迟换胎</button>
+      </div>
+      <div class="decision-state" id="decision-state">当前停站策略：参考默认</div>
+    </div>
+
+    <div class="panel track-panel">
+      <h2>测试圈赛道示意 <span class="hint" id="track-hint"></span></h2>
+      <svg id="track-svg" viewBox="0 0 520 260" class="track-svg" role="img" aria-label="赛道与当前位置">
+        <path id="track-path" d="M 70 210 C 40 150, 60 70, 150 55 C 230 42, 250 95, 300 90 C 360 84, 380 40, 450 70 C 500 92, 480 170, 420 190 C 350 212, 300 170, 250 190 C 180 218, 120 240, 70 210 Z"
+              fill="none" stroke="#2a3346" stroke-width="26" stroke-linecap="round"/>
+        <path id="track-line" d="M 70 210 C 40 150, 60 70, 150 55 C 230 42, 250 95, 300 90 C 360 84, 380 40, 450 70 C 500 92, 480 170, 420 190 C 350 212, 300 170, 250 190 C 180 218, 120 240, 70 210 Z"
+              fill="none" stroke="#46536e" stroke-width="2" stroke-dasharray="6 8"/>
+        <g id="track-markers"></g>
+        <circle id="track-car" r="9" fill="#ffb020" stroke="#fff" stroke-width="2">
+          <title>车辆当前位置</title>
+        </circle>
+      </svg>
+      <div class="event-log" id="event-log"></div>
+    </div>
+  </section>
+
+  <!-- 中列：四轮温度 + 曲线 + 入弯表 -->
+  <section class="col col-center">
+    <div class="wheel-grid" id="wheel-grid"></div>
+    <div class="panel chart-panel">
+      <div class="panel-head">
+        <h2>温度曲线（胎面四轮实线 / 胎芯均值虚线）</h2>
+        <div class="chart-legend" id="chart-legend"></div>
+      </div>
+      <canvas id="temp-chart" height="300"></canvas>
+    </div>
+    <div class="panel table-panel">
+      <h2>同步四轮入弯温度 <span class="hint">（每个 Measured 入弯点记录）</span></h2>
+      <div class="table-scroll">
+        <table class="entry-table" id="entry-table">
+          <thead><tr id="entry-head"></tr></thead>
+          <tbody id="entry-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右列：目标 / 建议 / 判模 / 对照 -->
+  <section class="col col-right">
+    <div class="panel mission-panel" id="mission-panel">
+      <h2>🎯 局内目标 · 冷热交替温窗收官</h2>
+      <div class="mission-score-row">
+        <div class="score-num" id="mission-score">--</div>
+        <div>
+          <div class="score-grade" id="mission-grade">加载中…</div>
+          <div class="score-label">得分（0–100）</div>
+        </div>
+        <div class="progress-ring">
+          <div class="ring-num" id="mission-progress">0%</div>
+          <div class="score-label">进度</div>
+        </div>
+      </div>
+      <div class="progress-track big"><div class="progress-fill mission" id="mission-bar"></div></div>
+      <ul class="milestone-list" id="milestone-list"></ul>
+      <p class="situation" id="mission-situation"></p>
+      <div class="corner-score-bars" id="corner-score-bars"></div>
+      <p class="muted" id="mission-none" hidden>该场景为专项练习（无局内目标计分）。切换到顶部「冷热交替测试圈（主入口）」即可通过温窗操作改变得分与进度。</p>
+    </div>
+
+    <div class="panel advisor-panel" id="advisor-panel">
+      <h2>🏁 车队进站建议 <span class="hint">双节点预测 + 唯一冷胎库存</span></h2>
+      <div id="advisor-body"><div class="muted">等待仿真状态…</div></div>
+    </div>
+
+    <div class="panel slip-panel" id="slip-panel" hidden>
+      <h2>🔬 出站初弯滑移判模</h2>
+      <div id="slip-body"></div>
+    </div>
+
+    <div class="panel compare-panel" id="compare-panel" hidden>
+      <h2>⚖️ 同表面 · 异胎芯对照与温窗上界</h2>
+      <div class="pack-toggle" id="pack-toggle"></div>
+      <div id="compare-body"></div>
+    </div>
+  </section>
+</main>
+
+<section class="bottom-tabs">
+  <div class="tab-buttons">
+    <button class="tab-btn active" data-tab="checks">✅ 可执行断言与实际输出</button>
+    <button class="tab-btn" data-tab="bench">🛠 赛道试车台 · 来源回查</button>
+    <button class="tab-btn" data-tab="help">📖 使用说明与需求对照</button>
+  </div>
+
+  <div class="tab-pane active" id="tab-checks">
+    <div class="checks-toolbar">
+      <button id="btn-run-checks" class="btn btn-primary">运行全部断言（15 项）</button>
+      <span id="checks-summary" class="checks-summary">尚未运行；报告文件 outputs/check_report.json</span>
+      <a class="btn btn-ghost" href="/api/report" target="_blank">查看原始 JSON</a>
+    </div>
+    <div id="checks-list" class="checks-list"><p class="muted">点击“运行全部断言”执行 C01–C15；界面与断言共用同一仿真代码路径。</p></div>
+    <div id="actual-outputs"></div>
+  </div>
+
+  <div class="tab-pane" id="tab-bench">
+    <div class="bench-toolbar">
+      <span id="bench-verify" class="badge">快照校验加载中…</span>
+      <button id="btn-replay" class="btn btn-primary">用冻结原值重放参考圈</button>
+      <span id="replay-result" class="muted"></span>
+    </div>
+    <div class="bench-grid">
+      <div>
+        <h3>参数原值台账（params.PARAM_LEDGER，本次编辑使用的原值）</h3>
+        <input type="search" id="ledger-filter" placeholder="筛选 key / 含义 / 单位…" class="ledger-filter">
+        <div class="table-scroll ledger-scroll">
+          <table class="entry-table ledger-table">
+            <thead><tr><th>key</th><th>原值</th><th>单位</th><th>含义 / 出处</th></tr></thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3>来源与文件哈希</h3>
+        <div id="bench-provenance" class="bench-provenance"></div>
+        <h3>交付文件 SHA-256</h3>
+        <div id="hash-list" class="hash-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="tab-help">
+    <div class="help-grid">
+      <div>
+        <h3>怎么用</h3>
+        <ol>
+          <li>启动：<code>python3 main.py</code>（本机自动打开本页面；<code>--no-browser</code> 只起服务）。</li>
+          <li>顶部选择练习场景；主入口「冷热交替测试圈」加载后自动播放，可随时暂停、单步、调速。</li>
+          <li>用节奏滑块、「驶入冷却区 +15 s」、停站按钮改变轮胎历史；四轮卡片与曲线同步变化。</li>
+          <li>观察右侧局内目标得分/进度与车队建议；在「断言」页运行 C01–C15 查看可执行断言与实际输出。</li>
+          <li>在「赛道试车台」页回查参数原值、文件哈希与快照校验，并用冻结参考输入重放。</li>
+        </ol>
+      </div>
+      <div>
+        <h3>需求 → 断言对照</h3>
+        <ul class="req-map">
+          <li>独立图形入口：<b>C14 / C15</b>（main.py + 本地 Web GUI + 会话契约）</li>
+          <li>真实热状态接入抓地与建议：<b>C07 / C08 / C12 / C15</b></li>
+          <li>同表面异胎芯同一连续弯 + 推迟换胎：<b>C07</b></li>
+          <li>唯一冷胎、建议随历史改变：<b>C08 / C09</b></li>
+          <li>连续两弯胎芯滞后 / 细分步 vs 合并段 / 排序与温窗上界：<b>C04 / C05 / C07</b></li>
+          <li>两圈间停站 + 初弯滑移判模：<b>C10</b></li>
+          <li>冷却区 + 同步四轮入弯温度：<b>C15 / 入弯表</b></li>
+          <li>双节点分蓄热 + 打滑发热改变下段摩擦：<b>C05 / C12</b></li>
+          <li>冷胎双发夹温度曲线 vs 热源积分：<b>C05</b></li>
+          <li>加热后停车、表面/胎芯不同步归零：<b>C06</b></li>
+          <li>局内目标随温窗操作变化 + 四轮解释：<b>C11</b></li>
+          <li>参考输入 + 预期值 + 可执行断言 + 实际输出：<b>C01–C04 / 报告 JSON</b></li>
+          <li>来源说明 + 试车台原值回查：<b>C13 / 试车台页</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <span>TireTempWindowLab · 纯 Python 标准库后端 + 原生前端 · 无第三方依赖</span>
+  <span>断言报告：outputs/check_report.json ｜ 参考值：reference/ ｜ 运行：<code>python3 main.py check</code></span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+{
+  "snapshot_kind": "original-values-at-edit",
+  "created_at_utc": "2026-12-03T07:40:53+00:00",
+  "model_version": "2.1.0",
+  "git": {
+    "commit": "c2e5a20439ec1d25b0a6e8f528e57458920d20a5",
+    "commit_short": "c2e5a20439ec",
+    "commit_subject": "Initial commit",
+    "working_tree_dirty": true,
+    "uncommitted_entries": 6
+  },
+  "parameter_ledger": [
+    {
+      "key": "MODEL_VERSION",
+      "value": "2.1.0",
+      "unit": "-",
+      "group": "版本",
+      "meaning": "热模型与参考输入版本",
+      "source": "本次建项编辑定值"
+    },
+    {
+      "key": "AMBIENT_TEMP_C",
+      "value": 25.0,
+      "unit": "°C",
+      "group": "环境",
+      "meaning": "环境温度与冷却基准",
+      "source": "任务设定：冷热交替测试圈的冷端基准"
+    },
+    {
+      "key": "TRACK_TEMP_C",
+      "value": 30.0,
+      "unit": "°C",
+      "group": "环境",
+      "meaning": "赛道表面温度（记录项）",
+      "source": "典型干燥赛道工况假设"
+    },
+    {
+      "key": "TREAD_WINDOW_LO",
+      "value": 80.0,
+      "unit": "°C",
+      "group": "温窗",
+      "meaning": "入弯胎面目标温窗下界",
+      "source": "轮胎工作温窗工程经验区间 80–110°C"
+    },
+    {
+      "key": "TREAD_WINDOW_HI",
+      "value": 110.0,
+      "unit": "°C",
+      "group": "温窗",
+      "meaning": "入弯胎面目标温窗上界",
+      "source": "轮胎工作温窗工程经验区间 80–110°C"
+    },
+    {
+      "key": "CORE_WINDOW_LO",
+      "value": 65.0,
+      "unit": "°C",
+      "group": "温窗",
+      "meaning": "胎芯适宜温窗下界",
+      "source": "胎体储热滞后建模标定值"
+    },
+    {
+      "key": "CORE_WINDOW_HI",
+      "value": 100.0,
+      "unit": "°C",
+      "group": "温窗",
+      "meaning": "胎芯适宜温窗上界",
+      "source": "胎体储热滞后建模标定值"
+    },
+    {
+      "key": "GRIP_WARN_MU",
+      "value": 0.98,
+      "unit": "μ",
+      "group": "策略",
+      "meaning": "抓地告警摩擦系数阈值",
+      "source": "车队策略规则（本次编辑）"
+    },
+    {
+      "key": "CORE_HOT_ADVISE_C",
+      "value": 100.0,
+      "unit": "°C",
+      "group": "策略",
+      "meaning": "建议立即换胎的胎芯高温阈值",
+      "source": "与 CORE_WINDOW_HI 对齐"
+    },
+    {
+      "key": "MU_DECAY_ALERT",
+      "value": 0.08,
+      "unit": "Δμ",
+      "group": "策略",
+      "meaning": "同弯抓地衰减告警幅度",
+      "source": "车队策略规则（本次编辑）"
+    },
+    {
+      "key": "TREAD_CAPACITY_J_K",
+      "value": 950.0,
+      "unit": "J/K",
+      "group": "热容量",
+      "meaning": "单轮胎面节点热容",
+      "source": "约 1.1–1.3 kg 胎面胶 × 1.5 kJ/(kg·K) 折算"
+    },
+    {
+      "key": "CORE_CAPACITY_J_K",
+      "value": 1500.0,
+      "unit": "J/K",
+      "group": "热容量",
+      "meaning": "单轮胎芯/胎体节点热容（集总）",
+      "source": "胎体+帘布热容按双节点集总标定为 1500 J/K"
+    },
+    {
+      "key": "G_TC_W_K",
+      "value": 7.0,
+      "unit": "W/K",
+      "group": "换热",
+      "meaning": "胎面-胎芯导热电导",
+      "source": "橡胶内部导热与接触面积集总标定"
+    },
+    {
+      "key": "H_TREAD_STAND_W_K",
+      "value": 11.0,
+      "unit": "W/K",
+      "group": "换热",
+      "meaning": "停车时胎面等效散热电导",
+      "source": "自然对流+辐射+ pit 区气流集总值"
+    },
+    {
+      "key": "H_TREAD_SPEED_COEF",
+      "value": 0.42,
+      "unit": "W/(K·m/s)",
+      "group": "换热",
+      "meaning": "车速对胎面对流的增益",
+      "source": "强制对流随车速近似线性标定"
+    },
+    {
+      "key": "H_CORE_W_K",
+      "value": 1.6,
+      "unit": "W/K",
+      "group": "换热",
+      "meaning": "胎芯向轮辋/空气散热电导",
+      "source": "胎芯慢冷通道集总标定"
+    },
+    {
+      "key": "MU_REF",
+      "value": 1.18,
+      "unit": "-",
+      "group": "摩擦",
+      "meaning": "温窗内参考峰值摩擦系数",
+      "source": "干地比赛胎典型 μ≈1.1–1.2"
+    },
+    {
+      "key": "MU_HEAT_NOM",
+      "value": 1.15,
+      "unit": "-",
+      "group": "热源",
+      "meaning": "打滑耗散功率折算用名义 μ",
+      "source": "热源积分采用名义值，保证积分可核对"
+    },
+    {
+      "key": "FZ_BASE_N",
+      "value": 3100.0,
+      "unit": "N",
+      "group": "力学",
+      "meaning": "单轮静态法向载荷",
+      "source": "整车约 12.4 kN / 4 轮"
+    },
+    {
+      "key": "LOAD_TRANSFER_COEF",
+      "value": 0.22,
+      "unit": "1/g",
+      "group": "力学",
+      "meaning": "侧向载荷转移系数",
+      "source": "悬架几何集总系数"
+    },
+    {
+      "key": "LONG_LOAD_COEF",
+      "value": 0.1,
+      "unit": "1/g",
+      "group": "力学",
+      "meaning": "纵向加减速载荷转移系数",
+      "source": "悬架几何集总系数"
+    },
+    {
+      "key": "FRONT_BIAS",
+      "value": 1.04,
+      "unit": "-",
+      "group": "力学",
+      "meaning": "前轴静态载荷系数",
+      "source": "前置/中置赛车轴荷分配假设"
+    },
+    {
+      "key": "REAR_BIAS",
+      "value": 0.96,
+      "unit": "-",
+      "group": "力学",
+      "meaning": "后轴静态载荷系数",
+      "source": "前置/中置赛车轴荷分配假设"
+    },
+    {
+      "key": "DEF_HEAT_FRAC",
+      "value": 0.05,
+      "unit": "-",
+      "group": "热源",
+      "meaning": "侧向功率转为滞后热比例",
+      "source": "橡胶滞后损耗典型占比 4–8%"
+    },
+    {
+      "key": "DEF_TREAD_SPLIT",
+      "value": 0.35,
+      "unit": "-",
+      "group": "热源",
+      "meaning": "滞后热进入胎面节点比例",
+      "source": "变形主要发生在胎面/胎体交界的集总分配"
+    },
+    {
+      "key": "SLIP_HEAT_EFF",
+      "value": 1.0,
+      "unit": "-",
+      "group": "热源",
+      "meaning": "打滑摩擦功进入胎面比例",
+      "source": "接触 patch 摩擦功几乎全部进入胎面"
+    },
+    {
+      "key": "HEAT_INPUT_CAL",
+      "value": 0.42,
+      "unit": "-",
+      "group": "热源",
+      "meaning": "机械功率代理到轮胎净热输入的集总标定",
+      "source": "折算接触热分配、弹性滑移与脚本名义滑移，使圈温落在 80–110°C 温窗"
+    },
+    {
+      "key": "FINE_DT_S",
+      "value": 0.05,
+      "unit": "s",
+      "group": "积分",
+      "meaning": "细分热步步长",
+      "source": "远小于最快热时间常数（≈50 s）"
+    },
+    {
+      "key": "REFERENCE_TOL_C",
+      "value": 0.25,
+      "unit": "°C",
+      "group": "断言",
+      "meaning": "细步实际值对预期值容差",
+      "source": "按 Euler 离散误差余量设定"
+    },
+    {
+      "key": "METHOD_BOUND_C",
+      "value": 2.0,
+      "unit": "°C",
+      "group": "断言",
+      "meaning": "细分步/合并段路径差异上界",
+      "source": "两种积分交叉验证的声明上界"
+    },
+    {
+      "key": "ENERGY_REL_TOL",
+      "value": 1e-09,
+      "unit": "-",
+      "group": "断言",
+      "meaning": "热源积分能量平衡相对容差",
+      "source": "双精度浮点守恒余量"
+    },
+    {
+      "key": "COLD_SET_TREAD_C",
+      "value": 26.0,
+      "unit": "°C",
+      "group": "冷胎",
+      "meaning": "唯一冷胎套装胎面初始温度",
+      "source": "车队恒温帐存放，略高于环境"
+    },
+    {
+      "key": "COLD_SET_CORE_C",
+      "value": 26.0,
+      "unit": "°C",
+      "group": "冷胎",
+      "meaning": "唯一冷胎套装胎芯初始温度",
+      "source": "车队恒温帐存放，略高于环境"
+    },
+    {
+      "key": "COLD_SETS_AVAILABLE",
+      "value": 1,
+      "unit": "套",
+      "group": "冷胎",
+      "meaning": "本场车队可换冷胎套数",
+      "source": "任务约束：只给车队换一套冷胎"
+    },
+    {
+      "key": "COOL_SETTLE_BAND_C",
+      "value": 3.0,
+      "unit": "°C",
+      "group": "冷却核验",
+      "meaning": "回到环境基准的判定带",
+      "source": "冷却轨迹核验规则"
+    },
+    {
+      "key": "COOL_CHECK_DURATION_S",
+      "value": 900.0,
+      "unit": "s",
+      "group": "冷却核验",
+      "meaning": "停车冷却轨迹记录时长",
+      "source": "覆盖胎芯慢时间常数，使两条冷却轨迹分别归基准"
+    },
+    {
+      "key": "COOL_LAG_MIN_S",
+      "value": 60.0,
+      "unit": "s",
+      "group": "冷却核验",
+      "meaning": "胎面/胎芯归基准最小时间差",
+      "source": "双节点分离蓄热的可观测判据"
+    },
+    {
+      "key": "COOL_CORE_RESIDUAL_C",
+      "value": 6.0,
+      "unit": "°C",
+      "group": "冷却核验",
+      "meaning": "胎面归基准时胎芯最小剩余温升",
+      "source": "二者不同步归零的量化判据"
+    },
+    {
+      "key": "SLIP_CAL_REF",
+      "value": 0.16,
+      "unit": "-",
+      "group": "滑移校验",
+      "meaning": "参考 μ 下初弯名义滑移率",
+      "source": "发夹弯实测滑移量级标定"
+    },
+    {
+      "key": "SLIP_OBS_TOL",
+      "value": 0.01,
+      "unit": "-",
+      "group": "滑移校验",
+      "meaning": "双节点滑移预测对实测容差",
+      "source": "遥测与模型标定余量"
+    },
+    {
+      "key": "SLIP_SURFACE_MARGIN",
+      "value": 0.014,
+      "unit": "-",
+      "group": "滑移校验",
+      "meaning": "单表面滑移预测对实测的最小误差",
+      "source": "证明胎芯节点不可省略的判别余量"
+    }
+  ],
+  "file_sha256": {
+    "main.py": "234d08c97e3506c7c7ccda7257997f9ec9a6223cea7e543a6ea81dabd64aafce",
+    "tirelab/__init__.py": "71e47280b8bd5b72bde4486e6f72fda78a5f41e794192867ba548b0be68db92e",
+    "tirelab/params.py": "247b8aff77458eb7e6795f6b4a7970bb9a5ac245e7927d6c03214e8f2d489bb3",
+    "tirelab/thermal.py": "09fe4d2a0d284b2f94ec6ef1d924bea5ca33510c717441f4cd7da8c1be63fc0e",
+    "tirelab/tires.py": "e0dd53673a486506859a86f7a2bf1ccbc8b3c80464898df41047eb4e4507f4c9",
+    "tirelab/track.py": "76b74b5ed116b4080a5dc1ec201fa58081431bb0803ee15901e4bf48c4ea9328",
+    "tirelab/scenarios.py": "cccf1bff5de7ce3ea8a45fb41a0be9f8b8aad6411c5ca702c8608afb98300309",
+    "tirelab/runner.py": "5eec829118d8305240b36dcf22d110ce0949c24414be1435865d671eb08336fd",
+    "tirelab/advisor.py": "2c8e486384c63e34abb0af2de81af64047a6435a98285c0ae5c60879822a56dd",
+    "tirelab/mission.py": "f6d2d825c1547179d231e3ba914f226b18745d32fe5f5d03715d2070505744f8",
+    "tirelab/reference.py": "7b3b76947783790edb19db7492169f7abf02bd6de8480011b83b0696eca4a078",
+    "tirelab/checks.py": "0e78c00315001e2f9ccf70aa1f9af2e167575315efa7e1bf9be617be56740597",
+    "tirelab/provenance.py": "9de43227a1bc98d7eae61683105622e3aecbd6abad8decc018c05af2483472e2",
+    "tirelab/session.py": "c695c55f5820f46390603ec80ccb26d3509e69f8f265e610d09e4ab8097a7834",
+    "tirelab/server.py": "68f09e6d19692ac920f96d1ab4b3e9d4c7c5988ee77111f5fc0dc79e4327b03c",
+    "web/index.html": "180cf6457cee758cde4d6fe3c759f233a30b52ec10c9d39de7c3238b49dfc6bb",
+    "web/app.js": "d83141519e3774b8e9cde13ff50cbb374548bcb144904065c8b696ac0135ec41",
+    "web/styles.css": "2b0452b01fe0bd6372f5a4b32ddb44a6ad307e9acede05a3028ef5898f6d302b",
+    "reference/reference_input.json": "f224b4f111e22901c15df19c21c1f088fbdc2fa35cf3096751db1e40299b6031",
+    "reference/expected_temps.json": "ea1b005afd161fc02bba1f608e4c7bb7579b43fc0eea26f2a7d1a436f44419b7"
+  },
+  "reference_input_sha256": "f224b4f111e22901c15df19c21c1f088fbdc2fa35cf3096751db1e40299b6031",
+  "expected_temps_sha256": "ea1b005afd161fc02bba1f608e4c7bb7579b43fc0eea26f2a7d1a436f44419b7",
+  "expected_readings": [
+    {
+      "corner": "H1",
+      "segment_name": "发夹弯 H1 · 冷胎第一弯",
+      "time_s": 12.0,
+      "wheels": {
+        "FL": {
+          "t_t": 35.052,
+          "t_c": 30.084,
+          "mu": 0.8788,
+          "f_tread": 0.7643,
+          "f_core": 0.9744
+        },
+        "FR": {
+          "t_t": 35.052,
+          "t_c": 30.084,
+          "mu": 0.8788,
+          "f_tread": 0.7643,
+          "f_core": 0.9744
+        },
+        "RL": {
+          "t_t": 34.586,
+          "t_c": 30.07,
+          "mu": 0.8753,
+          "f_tread": 0.7613,
+          "f_core": 0.9743
+        },
+        "RR": {
+          "t_t": 34.586,
+          "t_c": 30.07,
+          "mu": 0.8753,
+          "f_tread": 0.7613,
+          "f_core": 0.9743
+        }
+      },
+      "mu_min": 0.8753,
+      "mu_mean": 0.8771
+    },
+    {
+      "corner": "H2",
+      "segment_name": "发夹弯 H2 · 连续第二弯",
+      "time_s": 22.0,
+      "wheels": {
+        "FL": {
+          "t_t": 48.806,
+          "t_c": 32.834,
+          "mu": 0.9824,
+          "f_tread": 0.8524,
+          "f_core": 0.9767
+        },
+        "FR": {
+          "t_t": 61.871,
+          "t_c": 35.124,
+          "mu": 1.0531,
+          "f_tread": 0.9119,
+          "f_core": 0.9787
+        },
+        "RL": {
+          "t_t": 47.242,
+          "t_c": 32.601,
+          "mu": 0.9706,
+          "f_tread": 0.8424,
+          "f_core": 0.9765
+        },
+        "RR": {
+          "t_t": 59.302,
+          "t_c": 34.715,
+          "mu": 1.0398,
+          "f_tread": 0.9007,
+          "f_core": 0.9783
+        }
+      },
+      "mu_min": 0.9706,
+      "mu_mean": 1.0115
+    },
+    {
+      "corner": "C1",
+      "segment_name": "同一连续弯 C · 冷却后入弯",
+      "time_s": 57.0,
+      "wheels": {
+        "FL": {
+          "t_t": 53.269,
+          "t_c": 37.794,
+          "mu": 1.012,
+          "f_tread": 0.8743,
+          "f_core": 0.981
+        },
+        "FR": {
+          "t_t": 66.533,
+          "t_c": 44.842,
+          "mu": 1.0859,
+          "f_tread": 0.9323,
+          "f_core": 0.987
+        },
+        "RL": {
+          "t_t": 51.813,
+          "t_c": 37.227,
+          "mu": 1.0042,
+          "f_tread": 0.8679,
+          "f_core": 0.9805
+        },
+        "RR": {
+          "t_t": 64.056,
+          "t_c": 43.732,
+          "mu": 1.0722,
+          "f_tread": 0.9215,
+          "f_core": 0.9861
+        }
+      },
+      "mu_min": 1.0042,
+      "mu_mean": 1.0436
+    },
+    {
+      "corner": "C2",
+      "segment_name": "同一连续弯 C · 第二遍复核",
+      "time_s": 87.0,
+      "wheels": {
+        "FL": {
+          "t_t": 94.652,
+          "t_c": 67.357,
+          "mu": 1.18,
+          "f_tread": 1.0,
+          "f_core": 1.0
+        },
+        "FR": {
+          "t_t": 79.184,
+          "t_c": 61.847,
+          "mu": 1.1655,
+          "f_tread": 0.9877,
+          "f_core": 1.0
+        },
+        "RL": {
+          "t_t": 90.153,
+          "t_c": 64.524,
+          "mu": 1.18,
+          "f_tread": 1.0,
+          "f_core": 1.0
+        },
+        "RR": {
+          "t_t": 75.875,
+          "t_c": 59.438,
+          "mu": 1.1478,
+          "f_tread": 0.9732,
+          "f_core": 0.9995
+        }
+      },
+      "mu_min": 1.1478,
+      "mu_mean": 1.1683
+    },
+    {
+      "corner": "OUT_H",
+      "segment_name": "出站初弯 · 滑移判模",
+      "time_s": 133.0,
+      "wheels": {
+        "FL": {
+          "t_t": 30.225,
+          "t_c": 26.09,
+          "mu": 0.8403,
+          "f_tread": 0.7334,
+          "f_core": 0.9709
+        },
+        "FR": {
+          "t_t": 30.225,
+          "t_c": 26.09,
+          "mu": 0.8403,
+          "f_tread": 0.7334,
+          "f_core": 0.9709
+        },
+        "RL": {
+          "t_t": 30.314,
+          "t_c": 26.093,
+          "mu": 0.841,
+          "f_tread": 0.734,
+          "f_core": 0.9709
+        },
+        "RR": {
+          "t_t": 30.314,
+          "t_c": 26.093,
+          "mu": 0.841,
+          "f_tread": 0.734,
+          "f_core": 0.9709
+        }
+      },
+      "mu_min": 0.8403,
+      "mu_mean": 0.8407
+    }
+  ]
+}
